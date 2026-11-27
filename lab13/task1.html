@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BasketPulse</title>
+  <style>
+    :root {
+      --bg-canvas: #0f1412;
+      --bg-surface: #171e1b;
+      --bg-card: #1e2723;
+      --border-line: #2b3832;
+      --text-main: #f1f5f2;
+      --text-muted: #95a79e;
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --accent-dark: #06281d;
+      --warm: #f2cc8f;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    body.light-theme {
+      --bg-canvas: #f4f1ea;
+      --bg-surface: #ffffff;
+      --bg-card: #faf8f3;
+      --border-line: #dfd9cd;
+      --text-main: #181d1a;
+      --text-muted: #5c6861;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-dark: #ffffff;
+      --warm: #b45309;
+      --danger: #dc2626;
+      --shadow: 0 10px 26px rgba(24, 29, 26, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 86% 8%, rgba(52, 211, 153, 0.09), transparent 36%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-line);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid var(--border-line);
+      box-shadow: var(--shadow);
+      min-height: 200px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.42);
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+      width: 100%;
+      background: linear-gradient(to top, rgba(15, 20, 18, 0.94), transparent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      color: #f8fafc;
+    }
+
+    .hero h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 640px;
+      font-size: 13px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(23, 30, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 15px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .stat-pill span {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input,
+    select {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border-line);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preset-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-line);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .product-card.bought {
+      opacity: 0.65;
+    }
+
+    .product-card.bought .product-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .product-img-wrap {
+      position: relative;
+      height: 155px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .product-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .category-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 20, 18, 0.85);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warm);
+    }
+
+    .product-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .product-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .product-actions .btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-line);
+      border-radius: var(--radius);
+      margin-bottom: 22px;
+    }
+
+    .empty-state h4 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .terminal {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: var(--bg-card);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-line);
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-line {
+      color: var(--accent);
+    }
+
+    .log-line.err {
+      color: var(--danger);
+    }
+
+    .log-line.info {
+      color: var(--warm);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 340px;
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    .toast.warning {
+      border-left-color: var(--warm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-card);
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .badge-fail {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    pre {
+      background: var(--bg-canvas);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      border: 1px solid var(--border-line);
+      margin-top: 10px;
+    }
+
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    details p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-badge">ЛР №13 · ВАРИАНТ 1</div>
+        <div>
+          <h1>BasketPulse</h1>
+          <span>Список покупок · Коллекции и структуры данных</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <nav class="tabs">
+          <button type="button" class="tab-btn active" onclick="switchTab('app', this)">Список покупок</button>
+          <button type="button" class="tab-btn" onclick="switchTab('tests', this)">Автотесты (5)</button>
+          <button type="button" class="tab-btn" onclick="switchTab('report', this)">Отчёт и Python</button>
+        </nav>
+        <button type="button" id="themeBtn" class="btn">Светлая тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-app" class="tab-content active">
+      <div class="hero">
+        <img src="https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&q=80&fm=jpg" alt="Продукты">
+        <div class="hero-overlay">
+          <div>
+            <h2>Управление списком покупок</h2>
+            <p>Добавляйте товары, удаляйте позиции по названию с проверкой наличия, отменяйте действия через стек (LIFO) и следите за логом операций.</p>
+          </div>
+          <div class="stats-bar">
+            <div class="stat-pill">
+              <strong id="stat-total">0</strong>
+              <span>Позиций</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-bought">0</strong>
+              <span>Куплено</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-sum">0 ₸</strong>
+              <span>Сумма</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-controls">
+        <div class="card">
+          <h3>Добавить товар</h3>
+          <form class="form-row" onsubmit="handleAddProduct(event)">
+            <div class="input-group">
+              <input type="text" id="add-name" placeholder="Название (например: Молоко)" required>
+              <select id="add-category">
+                <option value="Молочное">Молочное</option>
+                <option value="Выпечка">Выпечка</option>
+                <option value="Фрукты и овощи">Фрукты и овощи</option>
+                <option value="Напитки">Напитки</option>
+                <option value="Бакалея">Бакалея</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <input type="number" id="add-qty" min="1" value="1" placeholder="Кол-во" required>
+              <input type="number" id="add-price" min="0" step="50" value="650" placeholder="Цена (₸)" required>
+              <button type="submit" class="btn btn-primary">Добавить</button>
+            </div>
+          </form>
+          <div class="presets">
+            <button type="button" class="preset-chip" onclick="quickAdd('Свежее молоко', 'Молочное', 1, 650)">+ Молоко</button>
+            <button type="button" class="preset-chip" onclick="quickAdd('Ремесленный хлеб', 'Выпечка', 1, 450)">+ Хлеб</button>
+            <button type="button" class="preset-chip" onclick="quickAdd('Красные яблоки', 'Фрукты и овощи', 2, 850)">+ Яблоки</button>
+            <button type="button" class="preset-chip" onclick="quickAdd('Зерновой кофе', 'Напитки', 1, 3200)">+ Кофе</button>
+            <button type="button" class="preset-chip" onclick="quickAdd('Рис Басмати', 'Бакалея', 1, 1200)">+ Рис</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Удалить товар по названию</h3>
+          <form class="form-row" onsubmit="handleDeleteByName(event)">
+            <p style="font-size: 13px; color: var(--text-muted);">
+              Введите название товара для удаления (без учёта регистра). При пустом списке или отсутствии товара выводится предупреждение.
+            </p>
+            <div class="input-group">
+              <input type="text" id="delete-name" placeholder="Название для удаления...">
+              <button type="submit" class="btn btn-danger">Удалить</button>
+            </div>
+            <div class="input-group" style="margin-top: 4px;">
+              <button type="button" class="btn" onclick="undoLastAction()">Отменить (LIFO)</button>
+              <button type="button" class="btn" onclick="openAllItemsModal()">Все позиции</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-input" placeholder="Поиск по названию..." oninput="renderProducts()">
+          <select id="filter-category" onchange="renderProducts()">
+            <option value="ALL">Все категории</option>
+            <option value="Молочное">Молочное</option>
+            <option value="Выпечка">Выпечка</option>
+            <option value="Фрукты и овощи">Фрукты и овощи</option>
+            <option value="Напитки">Напитки</option>
+            <option value="Бакалея">Бакалея</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn" onclick="exportJSON()">Экспорт JSON</button>
+          <button type="button" class="btn btn-danger" onclick="clearAll()">Очистить список</button>
+        </div>
+      </div>
+
+      <div id="products-container" class="products-grid"></div>
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <h4>Список покупок пуст</h4>
+        <p>Добавьте товары с помощью формы выше или выберите быстрый шаблон.</p>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span>Лог операций · Модель list / dict / LIFO stack</span>
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 11px;" onclick="clearLog()">Очистить лог</button>
+        </div>
+        <div id="terminal-body" class="terminal-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-tests" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3>Автотесты алгоритма (5 сценариев)</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              Проверка обычного добавления/удаления, пустого списка, дубликатов, отсутствующего товара и пробелов/регистра.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="runAllTests()">Запустить тесты</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Сценарий</th>
+              <th>Входные данные</th>
+              <th>Ожидание</th>
+              <th>Факт</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="tests-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-report" class="tab-content">
+      <div class="card" style="margin-bottom: 18px;">
+        <h3>1. Выбор структур данных</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+          Основная коллекция реализована как список (<code>list</code>) записей о товарах, сохраняющий порядок добавления и поддерживающий поиск и удаление по названию. История операций для отмены (<code>Undo</code>) ведётся по принципу стека (<strong>LIFO</strong>).
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3>2. Пример кода на Python (Вариант 1)</h3>
+          <button type="button" class="btn btn-primary" onclick="copyPythonCode()">Копировать код</button>
+        </div>
+        <pre id="python-code-block">def add_item(shopping_list, item_name):
+    name = item_name.strip()
+    if not name:
+        print("Ошибка: название товара не может быть пустым.")
+        return False
+    if any(x.lower() == name.lower() for x in shopping_list):
+        print(f"Предупреждение: товар '{name}' уже есть в списке.")
+        return False
+    shopping_list.append(name)
+    return True
+
+def remove_item_by_name(shopping_list, item_name):
+    if not shopping_list:
+        print("Ошибка: список покупок пуст.")
+        return False
+    target = item_name.strip().lower()
+    for item in shopping_list:
+        if item.lower() == target:
+            shopping_list.remove(item)
+            return True
+    print(f"Ошибка: товар '{item_name}' не найден.")
+    return False
+
+def show_all_items(shopping_list):
+    if not shopping_list:
+        print("Список покупок пуст.")
+        return
+    for idx, item in enumerate(shopping_list, start=1):
+        print(f"{idx}. {item}")</pre>
+      </div>
+
+      <div class="card">
+        <h3>3. Контрольные вопросы</h3>
+        <div style="margin-top: 10px;">
+          <details>
+            <summary>Чем список (list) отличается от словаря (dict)?</summary>
+            <p>Список — индексированная последовательность элементов по порядку, а словарь хранит пары «ключ: значение» с быстрым доступом по ключу.</p>
+          </details>
+          <details>
+            <summary>Что означают LIFO и FIFO?</summary>
+            <p>LIFO (Last In, First Out) — последним пришёл, первым вышел (стек); FIFO (First In, First Out) — первым пришёл, первым вышел (очередь).</p>
+          </details>
+          <details>
+            <summary>Как безопасно извлечь элемент из стека в Python?</summary>
+            <p>Перед вызовом <code>stack.pop()</code> нужно убедиться, что стек не пуст (<code>if stack:</code>), чтобы не получить <code>IndexError</code>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="all-items-modal" class="modal-backdrop" onclick="if (event.target === this) closeAllItemsModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>Все позиции в списке</h3>
+        <button type="button" class="btn" onclick="closeAllItemsModal()">Закрыть</button>
+      </div>
+      <div id="modal-items-list" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const CATEGORY_IMAGES = {
+      'Молочное': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80',
+      'Выпечка': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80',
+      'Фрукты и овощи': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&q=80',
+      'Напитки': 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600&q=80',
+      'Бакалея': 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80'
+    };
+
+    let nextId = 5;
+    let shoppingList = [
+      { id: 1, name: 'Свежее молоко', category: 'Молочное', qty: 1, price: 650, bought: false },
+      { id: 2, name: 'Ремесленный хлеб', category: 'Выпечка', qty: 1, price: 450, bought: false },
+      { id: 3, name: 'Красные яблоки', category: 'Фрукты и овощи', qty: 2, price: 850, bought: true },
+      { id: 4, name: 'Зерновой кофе', category: 'Напитки', qty: 1, price: 3200, bought: false }
+    ];
+    let historyStack = [];
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      themeBtn.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function logOp(text, type = '') {
+      const term = document.getElementById('terminal-body');
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      const time = new Date().toLocaleTimeString('ru-RU');
+      line.textContent = `[${time}] ${text}`;
+      term.prepend(line);
+    }
+
+    function clearLog() {
+      document.getElementById('terminal-body').innerHTML = '';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function addProductInternal(rawName, category, rawQty, rawPrice, recordHistory = true) {
+      const name = String(rawName || '').trim();
+      const qty = Math.max(1, Number(rawQty) || 1);
+      const price = Math.max(0, Number(rawPrice) || 0);
+
+      if (!name) {
+        showToast('Название товара не может быть пустым.', 'error');
+        logOp('ERROR: empty product name', 'err');
+        return false;
+      }
+
+      const duplicate = shoppingList.some(item => item.name.toLowerCase() === name.toLowerCase());
+      if (duplicate) {
+        showToast(`Товар «${name}» уже есть в списке.`, 'warning');
+        logOp(`WARN: duplicate item "${name}" skipped`, 'info');
+        return false;
+      }
+
+      const newItem = {
+        id: nextId++,
+        name,
+        category: category || 'Бакалея',
+        qty,
+        price,
+        bought: false
+      };
+
+      shoppingList.push(newItem);
+      if (recordHistory) {
+        historyStack.push({ type: 'add', item: { ...newItem } });
+      }
+      logOp(`shopping_list.append("${name}") # qty=${qty}, price=${price}`);
+      renderProducts();
+      return true;
+    }
+
+    function deleteProductByName(rawName, recordHistory = true) {
+      if (shoppingList.length === 0) {
+        showToast('Список покупок пуст — удалять нечего.', 'error');
+        logOp('ERROR: cannot delete from empty shopping_list', 'err');
+        return false;
+      }
+
+      const target = String(rawName || '').trim().toLowerCase();
+      if (!target) {
+        showToast('Введите название товара для удаления.', 'warning');
+        return false;
+      }
+
+      const idx = shoppingList.findIndex(item => item.name.toLowerCase() === target);
+      if (idx === -1) {
+        showToast(`Товар «${rawName.trim()}» не найден в списке.`, 'error');
+        logOp(`ERROR: "${rawName.trim()}" not found in shopping_list`, 'err');
+        return false;
+      }
+
+      const [removed] = shoppingList.splice(idx, 1);
+      if (recordHistory) {
+        historyStack.push({ type: 'delete', item: removed, index: idx });
+      }
+      logOp(`shopping_list.remove("${removed.name}")`);
+      renderProducts();
+      showToast(`Удалён товар «${removed.name}».`);
+      return true;
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('add-name');
+      const catEl = document.getElementById('add-category');
+      const qtyEl = document.getElementById('add-qty');
+      const priceEl = document.getElementById('add-price');
+
+      if (addProductInternal(nameEl.value, catEl.value, qtyEl.value, priceEl.value)) {
+        showToast(`Добавлен товар «${nameEl.value.trim()}».`);
+        nameEl.value = '';
+        qtyEl.value = '1';
+        priceEl.value = '650';
+      }
+    }
+
+    function quickAdd(name, category, qty, price) {
+      if (addProductInternal(name, category, qty, price)) {
+        showToast(`Добавлен товар «${name}».`);
+      }
+    }
+
+    function handleDeleteByName(e) {
+      e.preventDefault();
+      const input = document.getElementById('delete-name');
+      if (deleteProductByName(input.value)) {
+        input.value = '';
+      }
+    }
+
+    function toggleBought(id) {
+      const item = shoppingList.find(x => x.id === id);
+      if (!item) return;
+      item.bought = !item.bought;
+      logOp(`item["bought"] = ${item.bought ? 'True' : 'False'} # ${item.name}`, 'info');
+      renderProducts();
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0) {
+        showToast('Стек истории пуст — отменять нечего.', 'warning');
+        logOp('STACK LIFO: history_stack is empty', 'info');
+        return;
+      }
+
+      const last = historyStack.pop();
+      if (last.type === 'add') {
+        shoppingList = shoppingList.filter(item => item.id !== last.item.id);
+        logOp(`LIFO pop(): undone add "${last.item.name}"`, 'info');
+        showToast(`Отменено добавление «${last.item.name}».`);
+      } else if (last.type === 'delete') {
+        const pos = Math.min(last.index ?? shoppingList.length, shoppingList.length);
+        shoppingList.splice(pos, 0, last.item);
+        logOp(`LIFO pop(): restored deleted "${last.item.name}"`, 'info');
+        showToast(`Восстановлен товар «${last.item.name}».`);
+      }
+      renderProducts();
+    }
+
+    function clearAll() {
+      if (shoppingList.length === 0) {
+        showToast('Список уже пуст.', 'warning');
+        return;
+      }
+      shoppingList = [];
+      historyStack = [];
+      logOp('shopping_list.clear()', 'err');
+      renderProducts();
+      showToast('Список покупок очищен.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(shoppingList, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shopping_list.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      logOp('export JSON: shopping_list.json', 'info');
+    }
+
+    function openAllItemsModal() {
+      const listEl = document.getElementById('modal-items-list');
+      if (shoppingList.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Список пуст.</p>';
+      } else {
+        listEl.innerHTML = shoppingList
+          .map(
+            (item, i) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-line);font-size:13px;">
+                <span><strong>${i + 1}. ${item.name}</strong> (${item.category}, ${item.qty} шт.)</span>
+                <span>${(item.price * item.qty).toLocaleString('ru-RU')} ₸</span>
+              </div>
+            `
+          )
+          .join('');
+      }
+      document.getElementById('all-items-modal').classList.add('open');
+    }
+
+    function closeAllItemsModal() {
+      document.getElementById('all-items-modal').classList.remove('open');
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('products-container');
+      const emptyEl = document.getElementById('empty-state');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+
+      const filtered = shoppingList.filter(item => {
+        const matchQuery = !query || item.name.toLowerCase().includes(query);
+        const matchCat = cat === 'ALL' || item.category === cat;
+        return matchQuery && matchCat;
+      });
+
+      const totalCount = shoppingList.length;
+      const boughtCount = shoppingList.filter(i => i.bought).length;
+      const totalSum = shoppingList.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+      document.getElementById('stat-total').textContent = String(totalCount);
+      document.getElementById('stat-bought').textContent = String(boughtCount);
+      document.getElementById('stat-sum').textContent = `${totalSum.toLocaleString('ru-RU')} ₸`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      container.innerHTML = filtered
+        .map(item => {
+          const imgUrl = CATEGORY_IMAGES[item.category] || CATEGORY_IMAGES['Бакалея'];
+          const lineSum = (item.price * item.qty).toLocaleString('ru-RU');
+          return `
+            <article class="product-card ${item.bought ? 'bought' : ''}">
+              <div class="product-img-wrap">
+                <img
+                  src="${imgUrl}"
+                  alt="${item.name}"
+                  onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80'"
+                >
+                <span class="category-badge">${item.category}</span>
+              </div>
+              <div class="product-body">
+                <div>
+                  <div class="product-title">${item.name}</div>
+                  <div class="product-meta">
+                    <span>Кол-во: ${item.qty} шт.</span>
+                    <span>${lineSum} ₸</span>
+                  </div>
+                </div>
+                <div class="product-actions">
+                  <button type="button" class="btn" onclick="toggleBought(${item.id})">
+                    ${item.bought ? 'Вернуть' : 'Куплено'}
+                  </button>
+                  <button type="button" class="btn btn-danger" onclick="deleteProductByName('${item.name.replace(/'/g, "\\'")}')">
+                    Удалить
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function runAllTests() {
+      const savedList = [...shoppingList];
+      const results = [];
+
+      // 1. Обычный сценарий
+      shoppingList = [];
+      const added1 = addProductInternal('Сыр', 'Молочное', 1, 900, false);
+      const del1 = deleteProductByName('Сыр', false);
+      results.push({
+        name: 'Обычный сценарий',
+        input: "Добавить 'Сыр', удалить 'Сыр'",
+        expected: 'Успешное добавление и удаление',
+        actual: added1 && del1 ? 'Добавлен и удалён' : 'Ошибка выполнения',
+        pass: added1 && del1
+      });
+
+      // 2. Пустой список
+      shoppingList = [];
+      const delEmpty = deleteProductByName('Молоко', false);
+      results.push({
+        name: 'Пустая структура',
+        input: "Удалить 'Молоко' из []",
+        expected: 'Отказ без ошибки (false)',
+        actual: !delEmpty ? 'Отказ: список пуст' : 'Неожиданный успех',
+        pass: !delEmpty
+      });
+
+      // 3. Дубликат
+      shoppingList = [{ id: 99, name: 'Хлеб', category: 'Выпечка', qty: 1, price: 450, bought: false }];
+      const dupAdd = addProductInternal('хлеб', 'Выпечка', 1, 450, false);
+      results.push({
+        name: 'Дубликат',
+        input: "Есть 'Хлеб', добавить 'хлеб'",
+        expected: 'Дубликат отклонён',
+        actual: !dupAdd ? 'Дубликат отклонён' : 'Добавлен дубликат',
+        pass: !dupAdd
+      });
+
+      // 4. Отсутствующий элемент
+      shoppingList = [{ id: 100, name: 'Хлеб', category: 'Выпечка', qty: 1, price: 450, bought: false }];
+      const missingDel = deleteProductByName('Ананас', false);
+      results.push({
+        name: 'Отсутствующий товар',
+        input: "В ['Хлеб'] удалить 'Ананас'",
+        expected: 'Товар не найден (false)',
+        actual: !missingDel ? 'Товар не найден' : 'Неожиданный успех',
+        pass: !missingDel
+      });
+
+      // 5. Пробелы и регистр
+      shoppingList = [];
+      const trimAdd = addProductInternal('  МОЛОКО  ', 'Молочное', 1, 650, false);
+      const trimDel = deleteProductByName('  молоко ', false);
+      results.push({
+        name: 'Пробелы и регистр',
+        input: "Добавить '  МОЛОКО  ', удалить '  молоко '",
+        expected: 'Нормализация и удаление',
+        actual: trimAdd && trimDel ? 'Удалено после очистки' : 'Ошибка',
+        pass: trimAdd && trimDel
+      });
+
+      shoppingList = savedList;
+      renderProducts();
+
+      const tbody = document.getElementById('tests-tbody');
+      tbody.innerHTML = results
+        .map(
+          (r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${r.name}</strong></td>
+              <td><code>${r.input}</code></td>
+              <td>${r.expected}</td>
+              <td>${r.actual}</td>
+              <td><span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+            </tr>
+          `
+        )
+        .join('');
+    }
+
+    function copyPythonCode() {
+      const code = document.getElementById('python-code-block').textContent;
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Python-код скопирован в буфер обмена.');
+      }).catch(() => {
+        showToast('Не удалось скопировать автоматически.', 'warning');
+      });
+    }
+
+    renderProducts();
+    runAllTests();
+    logOp('shopping_list initialized with 4 items', 'info');
+  </script>
+</body>
+</html>

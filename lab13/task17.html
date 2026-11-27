@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayStack</title>
+  <style>
+    :root {
+      --bg-canvas: #0f1311;
+      --bg-surface: #171d1a;
+      --bg-card: #1e2622;
+      --border-line: #2b3630;
+      --text-main: #f2f5f2;
+      --text-muted: #96a69d;
+      --accent: #e09f3e;
+      --accent-hover: #c8892b;
+      --accent-dark: #121613;
+      --ok: #34d399;
+      --warn: #f2cc8f;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+
+    body.light-theme {
+      --bg-canvas: #f4f1ea;
+      --bg-surface: #ffffff;
+      --bg-card: #faf8f3;
+      --border-line: #dfd9cd;
+      --text-main: #181d1a;
+      --text-muted: #5c6861;
+      --accent: #b4690e;
+      --accent-hover: #935308;
+      --accent-dark: #ffffff;
+      --ok: #059669;
+      --warn: #b45309;
+      --danger: #dc2626;
+      --shadow: 0 10px 26px rgba(24, 29, 26, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 85% 8%, rgba(224, 159, 62, 0.09), transparent 36%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-line);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .browser-window {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .browser-top {
+      background: var(--bg-card);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .address-form {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      min-width: 230px;
+    }
+
+    .address-bar {
+      flex: 1;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 8px 13px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: Consolas, monospace;
+      outline: none;
+    }
+
+    .address-bar:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border-line);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .bookmarks-bar {
+      background: var(--bg-surface);
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bookmark-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bookmark-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .viewport {
+      position: relative;
+      min-height: 260px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .viewport img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.42);
+    }
+
+    .viewport-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 24px;
+      background: linear-gradient(to top, rgba(15, 19, 17, 0.96), rgba(15, 19, 17, 0.25));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      color: #f8fafc;
+    }
+
+    .site-badge {
+      display: inline-block;
+      background: rgba(224, 159, 62, 0.2);
+      border: 1px solid rgba(224, 159, 62, 0.45);
+      color: var(--warn);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      margin-bottom: 8px;
+    }
+
+    .viewport h2 {
+      font-size: 23px;
+      margin-bottom: 6px;
+    }
+
+    .viewport p {
+      color: #cbd5e1;
+      max-width: 660px;
+      font-size: 13px;
+    }
+
+    .stacks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .stack-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stack-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .stack-header h3 {
+      font-size: 15px;
+    }
+
+    .stack-count {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      min-height: 150px;
+      justify-content: flex-start;
+    }
+
+    .stack-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      word-break: break-all;
+    }
+
+    .stack-item.top {
+      border-left-color: var(--ok);
+    }
+
+    .stack-empty {
+      color: var(--text-muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 38px 10px;
+      border: 1px dashed var(--border-line);
+      border-radius: 10px;
+    }
+
+    .current-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .current-box strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .current-box code {
+      color: var(--warn);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .terminal {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: var(--bg-card);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-line);
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-line { color: var(--text-muted); }
+    .log-line.err { color: var(--danger); }
+    .log-line.ok { color: var(--ok); }
+    .log-line.warn { color: var(--warn); }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 350px;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warn); }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-card);
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .badge-fail {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    pre {
+      background: var(--bg-canvas);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      border: 1px solid var(--border-line);
+      margin-top: 10px;
+    }
+
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    details p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-badge">ЛР №13 · ВАРИАНТ 17</div>
+        <div>
+          <h1>WayStack</h1>
+          <span>История браузера · Два стека LIFO (Back / Forward)</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <nav class="tabs">
+          <button type="button" class="tab-btn active" onclick="switchTab('app', this)">Навигация</button>
+          <button type="button" class="tab-btn" onclick="switchTab('tests', this)">Автотесты (5)</button>
+          <button type="button" class="tab-btn" onclick="switchTab('report', this)">Отчёт и Python</button>
+        </nav>
+        <button type="button" id="themeBtn" class="btn">Светлая тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-app" class="tab-content active">
+      <div class="browser-window">
+        <div class="browser-top">
+          <div class="nav-controls">
+            <button type="button" id="btn-back" class="icon-btn" title="Назад" onclick="goBack()" disabled>←</button>
+            <button type="button" id="btn-forward" class="icon-btn" title="Вперёд" onclick="goForward()" disabled>→</button>
+            <button type="button" class="icon-btn" title="Главная" onclick="visitUrl('https://portal.edu.kz/dashboard')">⌂</button>
+          </div>
+          <form class="address-form" onsubmit="handleVisitForm(event)">
+            <input type="text" id="url-input" class="address-bar" placeholder="Введите URL (например: https://github.com/algorithms)">
+            <button type="submit" class="btn btn-primary">Перейти</button>
+          </form>
+          <button type="button" class="btn" onclick="exportHistoryJSON()">Экспорт JSON</button>
+        </div>
+
+        <div class="bookmarks-bar">
+          <span style="font-size:12px; color:var(--text-muted); margin-right:4px;">Закладки:</span>
+          <button type="button" class="bookmark-chip" onclick="visitUrl('https://docs.python.org/3/tutorial')">Python Docs</button>
+          <button type="button" class="bookmark-chip" onclick="visitUrl('https://github.com/algorithms')">GitHub Repo</button>
+          <button type="button" class="bookmark-chip" onclick="visitUrl('https://unsplash.com/nature')">Unsplash Gallery</button>
+          <button type="button" class="bookmark-chip" onclick="visitUrl('https://news.tech.ai/today')">Tech News</button>
+          <button type="button" class="bookmark-chip" onclick="visitUrl('https://lms.university.kz/lab13')">LMS Курс</button>
+        </div>
+
+        <div class="viewport">
+          <img
+            id="page-photo"
+            src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80"
+            alt="Страница"
+            onerror="this.src='https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&q=80'"
+          >
+          <div class="viewport-overlay">
+            <div>
+              <span id="page-url-badge" class="site-badge">https://portal.edu.kz/dashboard</span>
+              <h2 id="page-title">Образовательный портал — Главная</h2>
+              <p id="page-desc">Стартовая страница: учебные модули, расписание и лабораторные работы.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="goBack()">← Назад</button>
+              <button type="button" class="btn" onclick="goForward()">→ Вперёд</button>
+              <button type="button" class="btn btn-danger" onclick="resetBrowser()">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stacks-grid">
+        <div class="stack-card">
+          <div class="stack-header">
+            <h3>Стек <code>back_stack</code> (LIFO)</h3>
+            <span id="back-count" class="stack-count">0 эл.</span>
+          </div>
+          <div id="back-stack-list" class="stack-list"></div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-header">
+            <h3>Текущая страница</h3>
+            <span class="stack-count" style="color:var(--ok);">ACTIVE</span>
+          </div>
+          <div id="current-page-box" class="current-box"></div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:12px; text-align:center;">
+            При переходе на новый URL текущий адрес попадает в <code>back_stack</code>, а <code>forward_stack</code> очищается.
+          </p>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-header">
+            <h3>Стек <code>forward_stack</code> (LIFO)</h3>
+            <span id="forward-count" class="stack-count">0 эл.</span>
+          </div>
+          <div id="forward-stack-list" class="stack-list"></div>
+        </div>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span>Лог операций · back_stack и forward_stack</span>
+          <button type="button" class="btn" style="padding:4px 10px; font-size:11px;" onclick="clearLog()">Очистить лог</button>
+        </div>
+        <div id="terminal-body" class="terminal-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-tests" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3>Автотесты алгоритма (5 сценариев)</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              Проверка переходов, возврата назад, перехода вперёд, очистки forward-стека при новом URL и пустого back-стека.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="runAllTests()">Запустить тесты</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Сценарий</th>
+              <th>Входные данные</th>
+              <th>Ожидание</th>
+              <th>Факт</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="tests-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-report" class="tab-content">
+      <div class="card" style="margin-bottom:18px;">
+        <h3>1. Обоснование структуры данных</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+          История навигации моделируется двумя стеками (<code>LIFO</code>): <code>back_stack</code> хранит предыдущие страницы, а <code>forward_stack</code> — страницы, отменённые кнопкой «Назад». Операции <code>append()</code> и <code>pop()</code> работают за $O(1)$.
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3>2. Код на Python (Вариант 17)</h3>
+          <button type="button" class="btn btn-primary" onclick="copyPythonCode()">Копировать код</button>
+        </div>
+        <pre id="python-code-block">class BrowserHistory:
+    def __init__(self, homepage="https://portal.edu.kz/dashboard"):
+        self.current_url = homepage
+        self.back_stack = []
+        self.forward_stack = []
+
+    def visit(self, url):
+        clean_url = url.strip()
+        if not clean_url or clean_url == self.current_url:
+            return False
+        self.back_stack.append(self.current_url)
+        self.current_url = clean_url
+        self.forward_stack.clear()
+        return True
+
+    def back(self):
+        if not self.back_stack:
+            return None
+        self.forward_stack.append(self.current_url)
+        self.current_url = self.back_stack.pop()
+        return self.current_url
+
+    def forward(self):
+        if not self.forward_stack:
+            return None
+        self.back_stack.append(self.current_url)
+        self.current_url = self.forward_stack.pop()
+        return self.current_url</pre>
+      </div>
+
+      <div class="card">
+        <h3>3. Контрольные вопросы</h3>
+        <div style="margin-top:10px;">
+          <details>
+            <summary>Что означают LIFO и FIFO?</summary>
+            <p>LIFO (Last In, First Out) — последним вошёл, первым вышел (стек); FIFO (First In, First Out) — первым вошёл, первым вышел (очередь).</p>
+          </details>
+          <details>
+            <summary>Зачем при новом переходе очищать forward_stack?</summary>
+            <p>Открытие нового адреса после шага «Назад» начинает новую ветку истории, поэтому старые переходы вперёд больше не актуальны.</p>
+          </details>
+          <details>
+            <summary>Как безопасно извлечь элемент из стека?</summary>
+            <p>Перед вызовом <code>pop()</code> необходимо проверить, что стек не пуст, чтобы избежать <code>IndexError</code>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const SITE_PRESETS = {
+      'https://portal.edu.kz/dashboard': {
+        title: 'Образовательный портал — Главная',
+        desc: 'Стартовая страница: учебные модули, расписание и лабораторные работы.',
+        photo: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80'
+      },
+      'https://docs.python.org/3/tutorial': {
+        title: 'Python 3 Documentation — Структуры данных',
+        desc: 'Руководство по спискам, словарям, множествам и стекам.',
+        photo: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200&q=80'
+      },
+      'https://github.com/algorithms': {
+        title: 'GitHub — Алгоритмы и структуры данных',
+        desc: 'Примеры реализации стеков, очередей и обходов графов.',
+        photo: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=80'
+      },
+      'https://unsplash.com/nature': {
+        title: 'Unsplash — Галерея природы',
+        desc: 'Коллекция пейзажей и природных локаций.',
+        photo: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80'
+      },
+      'https://news.tech.ai/today': {
+        title: 'Tech News Today — Технологии',
+        desc: 'Обзор событий в разработке ПО и машинном обучении.',
+        photo: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80'
+      },
+      'https://lms.university.kz/lab13': {
+        title: 'LMS Курс — Лабораторная работа №13',
+        desc: 'Материалы и проверка заданий по структурам данных.',
+        photo: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80'
+      }
+    };
+
+    const FALLBACK_PHOTOS = [
+      'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&q=80',
+      'https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=1200&q=80',
+      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80'
+    ];
+
+    let currentUrl = 'https://portal.edu.kz/dashboard';
+    let backStack = [];
+    let forwardStack = [];
+    let fullSessionLog = [currentUrl];
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      themeBtn.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function getPageMetadata(url) {
+      if (SITE_PRESETS[url]) return SITE_PRESETS[url];
+      const hash = url.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      return {
+        title: `Страница: ${url.replace(/^https?:\/\//, '')}`,
+        desc: `Открыт адрес ${url}. Состояние стеков обновлено.`,
+        photo: FALLBACK_PHOTOS[hash % FALLBACK_PHOTOS.length]
+      };
+    }
+
+    function logPython(msg, cls = '') {
+      const body = document.getElementById('terminal-body');
+      const div = document.createElement('div');
+      div.className = `log-line ${cls}`;
+      div.textContent = `[${new Date().toLocaleTimeString('ru-RU')}] ${msg}`;
+      body.prepend(div);
+    }
+
+    function clearLog() {
+      document.getElementById('terminal-body').innerHTML = '';
+    }
+
+    function showToast(text, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = text;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function normalizeUrl(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      if (!/^https?:\/\//i.test(trimmed)) return `https://${trimmed}`;
+      return trimmed;
+    }
+
+    function visitUrl(rawUrl, silent = false) {
+      const url = normalizeUrl(rawUrl);
+      if (!url) {
+        if (!silent) {
+          showToast('Введите корректный URL.', 'error');
+          logPython('ValueError: empty URL', 'err');
+        }
+        return false;
+      }
+
+      if (url === currentUrl) {
+        if (!silent) {
+          showToast('Эта страница уже открыта.', 'warning');
+          logPython(`skip duplicate visit: ${url}`, 'warn');
+        }
+        return false;
+      }
+
+      backStack.push(currentUrl);
+      currentUrl = url;
+      const hadForward = forwardStack.length > 0;
+      forwardStack = [];
+      fullSessionLog.push(url);
+
+      if (!silent) {
+        logPython(`back_stack.append(prev); current_url = "${url}"; forward_stack.clear()`, 'ok');
+        if (hadForward) {
+          showToast(`Переход на ${url}. Стек forward_stack очищен.`, 'warning');
+        } else {
+          showToast(`Открыта страница: ${url}`);
+        }
+      }
+      renderBrowser();
+      return true;
+    }
+
+    function handleVisitForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('url-input');
+      if (visitUrl(input.value)) {
+        input.value = '';
+      }
+    }
+
+    function goBack(silent = false) {
+      if (backStack.length === 0) {
+        if (!silent) {
+          showToast('Стек back_stack пуст.', 'error');
+          logPython('back() -> None (back_stack empty)', 'err');
+        }
+        return false;
+      }
+
+      forwardStack.push(currentUrl);
+      currentUrl = backStack.pop();
+      fullSessionLog.push(currentUrl);
+
+      if (!silent) {
+        logPython(`forward_stack.append(curr); current_url = back_stack.pop() # ${currentUrl}`, 'ok');
+        showToast(`Назад: ${currentUrl}`);
+      }
+      renderBrowser();
+      return true;
+    }
+
+    function goForward(silent = false) {
+      if (forwardStack.length === 0) {
+        if (!silent) {
+          showToast('Стек forward_stack пуст.', 'error');
+          logPython('forward() -> None (forward_stack empty)', 'err');
+        }
+        return false;
+      }
+
+      backStack.push(currentUrl);
+      currentUrl = forwardStack.pop();
+      fullSessionLog.push(currentUrl);
+
+      if (!silent) {
+        logPython(`back_stack.append(curr); current_url = forward_stack.pop() # ${currentUrl}`, 'ok');
+        showToast(`Вперёд: ${currentUrl}`);
+      }
+      renderBrowser();
+      return true;
+    }
+
+    function resetBrowser() {
+      currentUrl = 'https://portal.edu.kz/dashboard';
+      backStack = [];
+      forwardStack = [];
+      fullSessionLog = [currentUrl];
+      logPython('reset browser stacks', 'warn');
+      renderBrowser();
+      showToast('История и стеки сброшены.');
+    }
+
+    function exportHistoryJSON() {
+      const payload = {
+        currentUrl,
+        backStack,
+        forwardStack,
+        sessionLog: fullSessionLog
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'browser_history.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      logPython('export JSON: browser_history.json', 'ok');
+    }
+
+    function renderStackContainer(containerId, countId, stackArr, emptyMsg) {
+      const listEl = document.getElementById(containerId);
+      const countEl = document.getElementById(countId);
+      countEl.textContent = `${stackArr.length} эл.`;
+
+      if (stackArr.length === 0) {
+        listEl.innerHTML = `<div class="stack-empty">${emptyMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = stackArr
+        .map((url, index) => {
+          const isTop = index === stackArr.length - 1;
+          return `
+            <div class="stack-item ${isTop ? 'top' : ''}">
+              <span>${url}</span>
+              ${isTop ? '<span style="color:var(--ok);font-weight:700;font-size:11px;">TOP</span>' : ''}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderBrowser() {
+      const meta = getPageMetadata(currentUrl);
+      document.getElementById('page-url-badge').textContent = currentUrl;
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-desc').textContent = meta.desc;
+      document.getElementById('page-photo').src = meta.photo;
+
+      document.getElementById('current-page-box').innerHTML = `
+        <strong>${meta.title}</strong>
+        <code>${currentUrl}</code>
+      `;
+
+      document.getElementById('btn-back').disabled = backStack.length === 0;
+      document.getElementById('btn-forward').disabled = forwardStack.length === 0;
+
+      renderStackContainer('back-stack-list', 'back-count', backStack, 'Стек back_stack пуст');
+      renderStackContainer('forward-stack-list', 'forward-count', forwardStack, 'Стек forward_stack пуст');
+    }
+
+    function runAllTests() {
+      const savedCurrent = currentUrl;
+      const savedBack = [...backStack];
+      const savedForward = [...forwardStack];
+      const savedLog = [...fullSessionLog];
+
+      const results = [];
+
+      // 1. Переход и возврат
+      currentUrl = 'https://a.test';
+      backStack = [];
+      forwardStack = [];
+      visitUrl('https://b.test', true);
+      visitUrl('https://c.test', true);
+      goBack(true);
+      const t1Pass = currentUrl === 'https://b.test' && forwardStack.length === 1 && forwardStack[0] === 'https://c.test';
+      results.push({
+        name: 'Переход и Back',
+        input: 'A -> B -> C -> back()',
+        expected: 'current = B, forward = [C]',
+        actual: `${currentUrl} (forward: ${forwardStack.length})`,
+        pass: t1Pass
+      });
+
+      // 2. Переход вперёд
+      goForward(true);
+      const t2Pass = currentUrl === 'https://c.test' && forwardStack.length === 0;
+      results.push({
+        name: 'Переход Forward',
+        input: 'forward() после back()',
+        expected: 'current = C, forward = []',
+        actual: `${currentUrl} (forward: ${forwardStack.length})`,
+        pass: t2Pass
+      });
+
+      // 3. Очистка forward_stack при новом URL
+      goBack(true);
+      visitUrl('https://d.test', true);
+      const t3Pass = currentUrl === 'https://d.test' && forwardStack.length === 0;
+      results.push({
+        name: 'Очистка forward_stack',
+        input: 'back() -> visit(D)',
+        expected: 'current = D, forward = []',
+        actual: `${currentUrl} (forward: ${forwardStack.length})`,
+        pass: t3Pass
+      });
+
+      // 4. Пустой back_stack
+      currentUrl = 'https://home.test';
+      backStack = [];
+      forwardStack = [];
+      const backWhenEmpty = goBack(true);
+      results.push({
+        name: 'Пустой back_stack',
+        input: 'back() при пустом стеке',
+        expected: 'Возврат false, стек пуст',
+        actual: !backWhenEmpty ? 'Отказ: стек пуст' : 'Неожиданный успех',
+        pass: !backWhenEmpty
+      });
+
+      // 5. Повтор текущего URL
+      const dupVisit = visitUrl('https://home.test', true);
+      const t5Pass = !dupVisit && backStack.length === 0;
+      results.push({
+        name: 'Повтор текущего URL',
+        input: 'visit(currentUrl)',
+        expected: 'Дубликат не добавлен',
+        actual: t5Pass ? 'Пропущено без записи' : 'Добавлен дубликат',
+        pass: t5Pass
+      });
+
+      currentUrl = savedCurrent;
+      backStack = savedBack;
+      forwardStack = savedForward;
+      fullSessionLog = savedLog;
+      renderBrowser();
+
+      document.getElementById('tests-tbody').innerHTML = results
+        .map(
+          (r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${r.name}</strong></td>
+              <td><code>${r.input}</code></td>
+              <td>${r.expected}</td>
+              <td>${r.actual}</td>
+              <td><span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+            </tr>
+          `
+        )
+        .join('');
+    }
+
+    function copyPythonCode() {
+      const code = document.getElementById('python-code-block').textContent;
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Python-код скопирован в буфер обмена.');
+      }).catch(() => {
+        showToast('Не удалось скопировать автоматически.', 'warning');
+      });
+    }
+
+    renderBrowser();
+    runAllTests();
+    logPython('BrowserHistory initialized on https://portal.edu.kz/dashboard', 'ok');
+  </script>
+</body>
+</html>

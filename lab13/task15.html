@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShelfIndex</title>
+  <style>
+    :root {
+      --bg-canvas: #0f1312;
+      --bg-surface: #171c1b;
+      --bg-card: #1e2524;
+      --border-line: #2c3635;
+      --text-main: #f2f5f4;
+      --text-muted: #97a7a4;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-dark: #140f26;
+      --ok: #34d399;
+      --warn: #f2cc8f;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+
+    body.light-theme {
+      --bg-canvas: #f4f1ea;
+      --bg-surface: #ffffff;
+      --bg-card: #faf8f3;
+      --border-line: #dfd9cd;
+      --text-main: #181c1b;
+      --text-muted: #5b6764;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-dark: #ffffff;
+      --ok: #059669;
+      --warn: #b45309;
+      --danger: #dc2626;
+      --shadow: 0 10px 26px rgba(24, 28, 27, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 15% 8%, rgba(167, 139, 250, 0.09), transparent 36%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .nav-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-line);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid var(--border-line);
+      box-shadow: var(--shadow);
+      min-height: 205px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.4);
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+      width: 100%;
+      background: linear-gradient(to top, rgba(15, 19, 18, 0.95), transparent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      color: #f8fafc;
+    }
+
+    .hero h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 650px;
+      font-size: 13px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(23, 28, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 15px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .stat-pill span {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input,
+    select {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border-line);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .btn-warning {
+      background: rgba(242, 204, 143, 0.16);
+      color: var(--warn);
+      border-color: rgba(242, 204, 143, 0.4);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-line);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .book-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .book-cover {
+      position: relative;
+      height: 175px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .id-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 19, 18, 0.88);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: monospace;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-available {
+      background: rgba(52, 211, 153, 0.9);
+      color: #06281d;
+    }
+
+    .status-issued {
+      background: rgba(242, 204, 143, 0.92);
+      color: #291d06;
+    }
+
+    .book-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .book-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .book-author {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .book-holder {
+      font-size: 12px;
+      color: var(--warn);
+      margin-top: 6px;
+      background: rgba(242, 204, 143, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .book-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .book-actions .btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-line);
+      border-radius: var(--radius);
+      margin-bottom: 22px;
+    }
+
+    .terminal {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: var(--bg-card);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-line);
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-line { color: var(--accent); }
+    .log-line.ok { color: var(--ok); }
+    .log-line.err { color: var(--danger); }
+    .log-line.info { color: var(--warn); }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 340px;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warn); }
+    .toast.success { border-left-color: var(--ok); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-card);
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .badge-fail {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    pre {
+      background: var(--bg-canvas);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      border: 1px solid var(--border-line);
+      margin-top: 10px;
+    }
+
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    details p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-badge">ЛР №13 · ВАРИАНТ 15</div>
+        <div>
+          <h1>ShelfIndex</h1>
+          <span>Мини-библиотека · Словарь ID → книга</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <nav class="tabs">
+          <button type="button" class="tab-btn active" onclick="switchTab('app', this)">Библиотека</button>
+          <button type="button" class="tab-btn" onclick="switchTab('tests', this)">Автотесты (5)</button>
+          <button type="button" class="tab-btn" onclick="switchTab('report', this)">Отчёт и Python</button>
+        </nav>
+        <button type="button" id="themeBtn" class="btn">Светлая тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-app" class="tab-content active">
+      <div class="hero">
+        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&q=80&fm=jpg" alt="Библиотека">
+        <div class="hero-overlay">
+          <div>
+            <h2>Учёт фонда мини-библиотеки</h2>
+            <p>Хранение книг в словаре <code>library = {ID: {...}}</code>, быстрая выдача и возврат по идентификатору ID, список доступных книг и откат через стек.</p>
+          </div>
+          <div class="stats-bar">
+            <div class="stat-pill">
+              <strong id="stat-total">0</strong>
+              <span>Всего книг</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-avail" style="color: var(--ok);">0</strong>
+              <span>Доступно</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-issued" style="color: var(--warn);">0</strong>
+              <span>Выдано</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-controls">
+        <div class="card">
+          <h3>Добавить книгу (ID → книга)</h3>
+          <form class="form-row" onsubmit="handleAddBook(event)">
+            <div class="input-group">
+              <input type="text" id="book-id" placeholder="ID книги (напр. B005)" required>
+              <input type="text" id="book-title" placeholder="Название книги" required>
+            </div>
+            <div class="input-group">
+              <input type="text" id="book-author" placeholder="Автор" required>
+              <select id="book-genre">
+                <option value="Программирование">Программирование</option>
+                <option value="Алгоритмы">Алгоритмы</option>
+                <option value="Классика">Классика</option>
+                <option value="Научпоп">Научпоп</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Добавить</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Выдача и возврат по ID</h3>
+          <div class="form-row">
+            <div class="input-group">
+              <input type="text" id="op-book-id" placeholder="ID книги (напр. B001)">
+              <input type="text" id="op-reader" placeholder="Читатель (для выдачи)">
+            </div>
+            <div class="input-group">
+              <button type="button" class="btn btn-warning" onclick="handleIssueById()">Выдать</button>
+              <button type="button" class="btn btn-success" onclick="handleReturnById()">Вернуть</button>
+              <button type="button" class="btn" onclick="openAvailableModal()">Доступные книги</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-input" placeholder="Поиск по ID, названию или автору..." oninput="renderBooks()">
+          <select id="status-filter" onchange="renderBooks()">
+            <option value="ALL">Все книги</option>
+            <option value="AVAILABLE">Доступные</option>
+            <option value="ISSUED">Выданные</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn" onclick="undoLastAction()">Отменить (LIFO)</button>
+          <button type="button" class="btn" onclick="exportJSON()">Экспорт JSON</button>
+        </div>
+      </div>
+
+      <div id="books-container" class="books-grid"></div>
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <h4>Книги не найдены</h4>
+        <p>Добавьте новую книгу в каталог или измените параметры фильтра.</p>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span>Лог операций · Словарь library: dict[str, dict]</span>
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 11px;" onclick="clearLog()">Очистить лог</button>
+        </div>
+        <div id="terminal-body" class="terminal-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-tests" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3>Автотесты алгоритма (5 сценариев)</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              Проверка выдачи/возврата, пустого словаря, дубликата ID, отсутствующего ID и повторной выдачи занятой книги.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="runAllTests()">Запустить тесты</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Сценарий</th>
+              <th>Входные данные</th>
+              <th>Ожидание</th>
+              <th>Факт</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="tests-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-report" class="tab-content">
+      <div class="card" style="margin-bottom: 18px;">
+        <h3>1. Обоснование структуры данных</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+          Каталог реализован в виде словаря <code>library[book_id] = {"title": ..., "author": ..., "available": True, "reader": None}</code>. Ключ <code>ID</code> обеспечивает быстрый доступ к записи за $O(1)$, а стек отмены (<code>LIFO</code>) позволяет откатывать последнее действие.
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3>2. Код на Python (Вариант 15)</h3>
+          <button type="button" class="btn btn-primary" onclick="copyPythonCode()">Копировать код</button>
+        </div>
+        <pre id="python-code-block">def add_book(library, book_id, title, author):
+    book_id = book_id.strip().upper()
+    if not book_id or not title.strip() or not author.strip():
+        return False
+    if book_id in library:
+        return False
+    library[book_id] = {
+        "title": title.strip(),
+        "author": author.strip(),
+        "available": True,
+        "reader": None
+    }
+    return True
+
+def issue_book(library, book_id, reader_name):
+    book = library.get(book_id.strip().upper())
+    if book is None or not book["available"]:
+        return False
+    book["available"] = False
+    book["reader"] = reader_name.strip() or "Читатель"
+    return True
+
+def return_book(library, book_id):
+    book = library.get(book_id.strip().upper())
+    if book is None or book["available"]:
+        return False
+    book["available"] = True
+    book["reader"] = None
+    return True
+
+def get_available_books(library):
+    return {bid: info for bid, info in library.items() if info["available"]}</pre>
+      </div>
+
+      <div class="card">
+        <h3>3. Контрольные вопросы</h3>
+        <div style="margin-top: 10px;">
+          <details>
+            <summary>Когда словарь (dict) удобнее списка (list)?</summary>
+            <p>Когда у каждого объекта есть уникальный ключ (например, <code>ID</code> книги) и нужен прямой поиск или изменение записи по ключу без перебора всех элементов.</p>
+          </details>
+          <details>
+            <summary>Что произойдёт при обращении к несуществующему ключу?</summary>
+            <p>Оператор <code>d[key]</code> выбросит <code>KeyError</code>, тогда как метод <code>d.get(key)</code> безопасно вернёт <code>None</code> или значение по умолчанию.</p>
+          </details>
+          <details>
+            <summary>Какова сложность поиска и вставки по ключу в dict?</summary>
+            <p>В среднем операции поиска, добавления и удаления по ключу в словаре выполняются за $O(1)$.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="avail-modal" class="modal-backdrop" onclick="if (event.target === this) closeModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>Доступные книги</h3>
+        <button type="button" class="btn" onclick="closeModal()">Закрыть</button>
+      </div>
+      <div id="modal-avail-body" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const BOOK_COVERS = {
+      'Программирование': 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&q=80',
+      'Алгоритмы': 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=600&q=80',
+      'Классика': 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80',
+      'Научпоп': 'https://images.unsplash.com/photo-1589998059171-988d887df646?w=600&q=80',
+      default: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&q=80'
+    };
+
+    let libraryDict = {
+      B001: {
+        title: 'Изучаем Python',
+        author: 'Марк Лутц',
+        genre: 'Программирование',
+        available: true,
+        reader: null,
+        cover: BOOK_COVERS['Программирование']
+      },
+      B002: {
+        title: 'Грокаем алгоритмы',
+        author: 'Адитья Бхаргава',
+        genre: 'Алгоритмы',
+        available: false,
+        reader: 'Алия',
+        cover: BOOK_COVERS['Алгоритмы']
+      },
+      B003: {
+        title: 'Мастер и Маргарита',
+        author: 'Михаил Булгаков',
+        genre: 'Классика',
+        available: true,
+        reader: null,
+        cover: BOOK_COVERS['Классика']
+      },
+      B004: {
+        title: 'Краткая история времени',
+        author: 'Стивен Хокинг',
+        genre: 'Научпоп',
+        available: true,
+        reader: null,
+        cover: BOOK_COVERS['Научпоп']
+      }
+    };
+
+    let undoStack = [];
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      themeBtn.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function saveUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(libraryDict)));
+    }
+
+    function logPython(text, cls = '') {
+      const body = document.getElementById('terminal-body');
+      const line = document.createElement('div');
+      line.className = `log-line ${cls}`;
+      line.textContent = `[${new Date().toLocaleTimeString('ru-RU')}] ${text}`;
+      body.prepend(line);
+    }
+
+    function clearLog() {
+      document.getElementById('terminal-body').innerHTML = '';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function addBookInternal(rawId, rawTitle, rawAuthor, genre, recordUndo = true) {
+      const id = String(rawId || '').trim().toUpperCase();
+      const title = String(rawTitle || '').trim();
+      const author = String(rawAuthor || '').trim();
+
+      if (!id || !title || !author) {
+        showToast('Заполните ID, название и автора книги.', 'error');
+        logPython('ERROR: missing book fields', 'err');
+        return false;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(libraryDict, id)) {
+        showToast(`Книга с ID «${id}» уже существует.`, 'warning');
+        logPython(`WARN: duplicate key "${id}" in library`, 'info');
+        return false;
+      }
+
+      if (recordUndo) saveUndo();
+      libraryDict[id] = {
+        title,
+        author,
+        genre: genre || 'Программирование',
+        available: true,
+        reader: null,
+        cover: BOOK_COVERS[genre] || BOOK_COVERS.default
+      };
+
+      logPython(`library["${id}"] = {"title": "${title}", "available": True}`, 'ok');
+      renderBooks();
+      return true;
+    }
+
+    function issueBookInternal(rawId, rawReader, recordUndo = true) {
+      const id = String(rawId || '').trim().toUpperCase();
+      const reader = String(rawReader || '').trim() || 'Читатель';
+
+      if (Object.keys(libraryDict).length === 0) {
+        showToast('Библиотека пуста.', 'error');
+        logPython('ERROR: library is empty', 'err');
+        return false;
+      }
+
+      const book = libraryDict[id];
+      if (!book) {
+        showToast(`Книга с ID «${id}» не найдена.`, 'error');
+        logPython(`ERROR: library.get("${id}") -> None`, 'err');
+        return false;
+      }
+
+      if (!book.available) {
+        showToast(`Книга «${id}» уже выдана (${book.reader || 'читателю'}).`, 'warning');
+        logPython(`WARN: "${id}" already issued to ${book.reader}`, 'info');
+        return false;
+      }
+
+      if (recordUndo) saveUndo();
+      book.available = false;
+      book.reader = reader;
+      logPython(`issue_book("${id}", "${reader}") -> True`, 'ok');
+      renderBooks();
+      showToast(`Книга ${id} выдана (${reader}).`, 'success');
+      return true;
+    }
+
+    function returnBookInternal(rawId, recordUndo = true) {
+      const id = String(rawId || '').trim().toUpperCase();
+
+      if (Object.keys(libraryDict).length === 0) {
+        showToast('Библиотека пуста.', 'error');
+        logPython('ERROR: library is empty', 'err');
+        return false;
+      }
+
+      const book = libraryDict[id];
+      if (!book) {
+        showToast(`Книга с ID «${id}» не найдена.`, 'error');
+        logPython(`ERROR: library.get("${id}") -> None`, 'err');
+        return false;
+      }
+
+      if (book.available) {
+        showToast(`Книга «${id}» уже в библиотеке.`, 'warning');
+        logPython(`WARN: "${id}" is already available`, 'info');
+        return false;
+      }
+
+      if (recordUndo) saveUndo();
+      book.available = true;
+      book.reader = null;
+      logPython(`return_book("${id}") -> True`, 'ok');
+      renderBooks();
+      showToast(`Книга ${id} возвращена в фонд.`, 'success');
+      return true;
+    }
+
+    function deleteBook(id) {
+      const key = String(id || '').trim().toUpperCase();
+      if (!libraryDict[key]) return;
+      saveUndo();
+      const title = libraryDict[key].title;
+      delete libraryDict[key];
+      logPython(`del library["${key}"] # ${title}`, 'err');
+      renderBooks();
+      showToast(`Книга ${key} удалена из каталога.`);
+    }
+
+    function handleAddBook(e) {
+      e.preventDefault();
+      const idEl = document.getElementById('book-id');
+      const titleEl = document.getElementById('book-title');
+      const authorEl = document.getElementById('book-author');
+      const genreEl = document.getElementById('book-genre');
+
+      if (addBookInternal(idEl.value, titleEl.value, authorEl.value, genreEl.value)) {
+        showToast(`Добавлена книга ${idEl.value.trim().toUpperCase()}.`, 'success');
+        idEl.value = '';
+        titleEl.value = '';
+        authorEl.value = '';
+      }
+    }
+
+    function handleIssueById() {
+      const idVal = document.getElementById('op-book-id').value;
+      const readerVal = document.getElementById('op-reader').value;
+      if (issueBookInternal(idVal, readerVal)) {
+        document.getElementById('op-book-id').value = '';
+        document.getElementById('op-reader').value = '';
+      }
+    }
+
+    function handleReturnById() {
+      const idVal = document.getElementById('op-book-id').value;
+      if (returnBookInternal(idVal)) {
+        document.getElementById('op-book-id').value = '';
+      }
+    }
+
+    function quickToggleBook(id) {
+      const book = libraryDict[id];
+      if (!book) return;
+      if (book.available) {
+        issueBookInternal(id, 'Читатель в зале');
+      } else {
+        returnBookInternal(id);
+      }
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) {
+        showToast('Стек отмены пуст.', 'warning');
+        logPython('LIFO undo_stack is empty', 'info');
+        return;
+      }
+      libraryDict = undoStack.pop();
+      logPython('LIFO undo_stack.pop() -> state restored', 'info');
+      renderBooks();
+      showToast('Последнее действие отменено.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(libraryDict, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'library_catalog.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      logPython('export JSON: library_catalog.json', 'info');
+    }
+
+    function openAvailableModal() {
+      const body = document.getElementById('modal-avail-body');
+      const entries = Object.entries(libraryDict).filter(([, b]) => b.available);
+
+      if (entries.length === 0) {
+        body.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Сейчас нет доступных книг.</p>';
+      } else {
+        body.innerHTML = entries
+          .map(
+            ([id, b]) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-line);font-size:13px;">
+                <div><strong>${id}</strong> · ${b.title} <span style="color:var(--text-muted);">(${b.author})</span></div>
+                <span class="badge-pass">Доступна</span>
+              </div>
+            `
+          )
+          .join('');
+      }
+      document.getElementById('avail-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('avail-modal').classList.remove('open');
+    }
+
+    function renderBooks() {
+      const container = document.getElementById('books-container');
+      const emptyEl = document.getElementById('empty-state');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const status = document.getElementById('status-filter').value;
+
+      const entries = Object.entries(libraryDict);
+      const availCount = entries.filter(([, b]) => b.available).length;
+      const issuedCount = entries.length - availCount;
+
+      document.getElementById('stat-total').textContent = String(entries.length);
+      document.getElementById('stat-avail').textContent = String(availCount);
+      document.getElementById('stat-issued').textContent = String(issuedCount);
+
+      const filtered = entries.filter(([id, b]) => {
+        const matchesQuery =
+          !query ||
+          id.toLowerCase().includes(query) ||
+          b.title.toLowerCase().includes(query) ||
+          b.author.toLowerCase().includes(query);
+        const matchesStatus =
+          status === 'ALL' ||
+          (status === 'AVAILABLE' && b.available) ||
+          (status === 'ISSUED' && !b.available);
+        return matchesQuery && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      container.innerHTML = filtered
+        .map(
+          ([id, b]) => `
+            <article class="book-card">
+              <div class="book-cover">
+                <img
+                  src="${b.cover || BOOK_COVERS.default}"
+                  alt="${b.title}"
+                  onerror="this.src='${BOOK_COVERS.default}'"
+                >
+                <span class="id-badge">ID: ${id}</span>
+                <span class="status-badge ${b.available ? 'status-available' : 'status-issued'}">
+                  ${b.available ? 'Доступна' : 'Выдана'}
+                </span>
+              </div>
+              <div class="book-body">
+                <div>
+                  <div class="book-title">${b.title}</div>
+                  <div class="book-author">${b.author} · ${b.genre}</div>
+                  ${!b.available ? `<div class="book-holder">Читатель: <strong>${b.reader || '—'}</strong></div>` : ''}
+                </div>
+                <div class="book-actions">
+                  <button
+                    type="button"
+                    class="btn ${b.available ? 'btn-warning' : 'btn-success'}"
+                    onclick="quickToggleBook('${id}')"
+                  >
+                    ${b.available ? 'Выдать' : 'Вернуть'}
+                  </button>
+                  <button type="button" class="btn btn-danger" onclick="deleteBook('${id}')">
+                    Удалить
+                  </button>
+                </div>
+              </div>
+            </article>
+          `
+        )
+        .join('');
+    }
+
+    function runAllTests() {
+      const savedDict = JSON.parse(JSON.stringify(libraryDict));
+      const results = [];
+
+      // 1. Выдача и возврат
+      libraryDict = {
+        T001: { title: 'Тест', author: 'Автор', genre: 'Алгоритмы', available: true, reader: null, cover: BOOK_COVERS.default }
+      };
+      const okIssue = issueBookInternal('T001', 'Алия', false);
+      const stateAfterIssue = libraryDict.T001.available === false;
+      const okReturn = returnBookInternal('T001', false);
+      const stateAfterReturn = libraryDict.T001.available === true;
+      results.push({
+        name: 'Выдача и возврат по ID',
+        input: "Выдать T001 ('Алия'), вернуть T001",
+        expected: 'available: True -> False -> True',
+        actual: okIssue && stateAfterIssue && okReturn && stateAfterReturn ? 'False -> True' : 'Ошибка',
+        pass: okIssue && stateAfterIssue && okReturn && stateAfterReturn
+      });
+
+      // 2. Пустой словарь
+      libraryDict = {};
+      const emptyIssue = issueBookInternal('B001', 'Тест', false);
+      results.push({
+        name: 'Пустой словарь',
+        input: 'Выдать B001 из {}',
+        expected: 'Отказ (false)',
+        actual: !emptyIssue ? 'Отказ: библиотека пуста' : 'Неожиданный успех',
+        pass: !emptyIssue
+      });
+
+      // 3. Дубликат ключа
+      libraryDict = {
+        B001: { title: 'Книга 1', author: 'Автор', genre: 'Классика', available: true, reader: null, cover: BOOK_COVERS.default }
+      };
+      const dupAdd = addBookInternal('b001', 'Дубликат', 'Автор', 'Классика', false);
+      results.push({
+        name: 'Дубликат ключа ID',
+        input: "Добавить 'b001' при наличии B001",
+        expected: 'Дубликат отклонён',
+        actual: !dupAdd ? 'Дубликат отклонён' : 'Перезаписано',
+        pass: !dupAdd
+      });
+
+      // 4. Несуществующий ID
+      const missingReturn = returnBookInternal('B999', false);
+      results.push({
+        name: 'Несуществующий ID',
+        input: "Вернуть 'B999'",
+        expected: 'Безопасный отказ (false)',
+        actual: !missingReturn ? 'ID не найден (false)' : 'Неожиданный успех',
+        pass: !missingReturn
+      });
+
+      // 5. Повторная выдача занятой книги
+      libraryDict = {
+        B002: { title: 'Занятая', author: 'Автор', genre: 'Научпоп', available: false, reader: 'Дамир', cover: BOOK_COVERS.default }
+      };
+      const doubleIssue = issueBookInternal('B002', 'Алия', false);
+      results.push({
+        name: 'Повторная выдача',
+        input: "Выдать занятую 'B002'",
+        expected: 'Отказ: уже выдана',
+        actual: !doubleIssue ? 'Отказ: книга занята' : 'Выдано повторно',
+        pass: !doubleIssue
+      });
+
+      libraryDict = savedDict;
+      renderBooks();
+
+      document.getElementById('tests-tbody').innerHTML = results
+        .map(
+          (r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${r.name}</strong></td>
+              <td><code>${r.input}</code></td>
+              <td>${r.expected}</td>
+              <td>${r.actual}</td>
+              <td><span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+            </tr>
+          `
+        )
+        .join('');
+    }
+
+    function copyPythonCode() {
+      const code = document.getElementById('python-code-block').textContent;
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Python-код скопирован в буфер обмена.', 'success');
+      }).catch(() => {
+        showToast('Не удалось скопировать автоматически.', 'warning');
+      });
+    }
+
+    renderBooks();
+    runAllTests();
+    logPython('library initialized with 4 books', 'info');
+  </script>
+</body>
+</html>

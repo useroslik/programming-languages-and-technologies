@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusDesk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #0f1412;
+            --bg-elevated: #171f1b;
+            --bg-subtle: #1e2823;
+            --text-main: #eef4f0;
+            --text-muted: #93a69c;
+            --border-line: #2a3831;
+            --input-bg: #111714;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --warm: #eab308;
+            --danger: #f87171;
+            --success: #34d399;
+            --shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-theme {
+            --bg-canvas: #f3f1ea;
+            --bg-elevated: #ffffff;
+            --bg-subtle: #f7f5ef;
+            --text-main: #181c1a;
+            --text-muted: #5c6862;
+            --border-line: #dedad0;
+            --input-bg: #faf9f5;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --accent-soft: rgba(13, 148, 136, 0.12);
+            --warm: #ca8a04;
+            --danger: #dc2626;
+            --success: #059669;
+            --shadow: 0 14px 30px rgba(24, 28, 26, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Manrope', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(circle at 85% 12%, var(--accent-soft), transparent 40%);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .theme-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-line);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: border-color 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 780px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-line);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: max-width 0.35s ease, background-color 0.25s ease;
+        }
+
+        .shell.expanded {
+            max-width: 920px;
+        }
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+        }
+
+        @media (max-width: 700px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .auth-aside {
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.22), rgba(17, 23, 20, 0.92)),
+                        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #f8fafc;
+            min-height: 220px;
+        }
+
+        .auth-aside h2 {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .auth-aside p {
+            font-size: 13px;
+            color: rgba(248, 250, 252, 0.85);
+            margin-top: 8px;
+            line-height: 1.45;
+        }
+
+        .auth-tag {
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(15, 20, 18, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .auth-form-pane {
+            padding: 28px;
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-line);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 6px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-hover);
+        }
+
+        .demo-row {
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .demo-btn {
+            background: transparent;
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .demo-btn:hover {
+            background: var(--accent-soft);
+        }
+
+        .notice {
+            margin: 0 28px 20px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .notice.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.14);
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
+        .notice.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .cabinet-banner {
+            height: 145px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(15, 20, 18, 0.85)),
+                        url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            position: relative;
+        }
+
+        .timer-pill {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: rgba(15, 20, 18, 0.85);
+            color: var(--warm);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+        }
+
+        .profile-bar {
+            padding: 0 28px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: -48px;
+            gap: 16px;
+        }
+
+        .profile-identity {
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 3px solid var(--bg-elevated);
+            background: var(--bg-subtle);
+        }
+
+        .profile-identity h2 {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .profile-identity p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .session-state {
+            color: var(--success) !important;
+            font-weight: 700 !important;
+        }
+
+        .btn-logout {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        .metrics-row {
+            padding: 0 28px 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+        }
+
+        .metric-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .metric-box span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .metric-box h3 {
+            font-size: 21px;
+            margin-top: 6px;
+            color: var(--accent);
+        }
+
+        .subjects-block {
+            padding: 0 28px 26px;
+        }
+
+        .subjects-block h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .subject-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .subject-thumb {
+            width: 100%;
+            height: 98px;
+            object-fit: cover;
+        }
+
+        .subject-body {
+            padding: 13px;
+        }
+
+        .subject-body h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .subject-body p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .shell-footer {
+            padding: 13px 24px;
+            background: var(--bg-subtle);
+            border-top: 1px solid var(--border-line);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="brand">
+            <div class="brand-mark">CD</div>
+            <span>CampusDesk • ЛР №12 (Вариант 1)</span>
+        </div>
+        <button type="button" class="theme-btn" id="themeToggle">Светлая тема</button>
+    </div>
+
+    <div class="shell" id="mainShell">
+        <div id="loginSection">
+            <div class="auth-layout">
+                <div class="auth-aside">
+                    <span class="auth-tag">Учебный портал</span>
+                    <div>
+                        <h2>Вход в профиль студента</h2>
+                        <p>Просмотр успеваемости, активной сессии и дисциплин текущего семестра.</p>
+                    </div>
+                </div>
+
+                <div class="auth-form-pane">
+                    <form id="loginForm" novalidate>
+                        <div class="field-group">
+                            <label for="login">Логин студента</label>
+                            <div class="input-box">
+                                <input type="text" id="login" placeholder="Например: student01" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="password">Пароль</label>
+                            <div class="input-box">
+                                <input type="password" id="password" placeholder="Введите пароль (12345)">
+                                <button type="button" class="toggle-pass" id="togglePassword">Показать</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Войти в кабинет</button>
+                    </form>
+
+                    <div class="demo-row">
+                        <button type="button" class="demo-btn" id="fillDemoBtn">Заполнить тестовые данные (student01 / 12345)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cabinetSection" class="hidden">
+            <div class="cabinet-banner">
+                <div class="timer-pill" id="sessionTimer">Сессия: 05:00</div>
+            </div>
+
+            <div class="profile-bar">
+                <div class="profile-identity">
+                    <img
+                        src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=300&q=80"
+                        alt="Аватар студента"
+                        class="avatar"
+                        onerror="this.src='https://via.placeholder.com/150?text=CD'"
+                    >
+                    <div>
+                        <h2 id="studentName">Алихан Сериков</h2>
+                        <p>Логин: <strong>student01</strong> · Группа: <strong>ИС-21</strong> · 2 курс</p>
+                        <p class="session-state">Сессия активна · Токен подтверждён</p>
+                    </div>
+                </div>
+
+                <button type="button" id="logoutBtn" class="btn-logout">Выйти</button>
+            </div>
+
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <span>Средний балл (GPA)</span>
+                    <h3>3.87 / 4.00</h3>
+                </div>
+                <div class="metric-box">
+                    <span>Посещаемость</span>
+                    <h3>96%</h3>
+                </div>
+                <div class="metric-box">
+                    <span>Лабораторные работы</span>
+                    <h3>11 из 12</h3>
+                </div>
+            </div>
+
+            <div class="subjects-block">
+                <h3>Дисциплины семестра</h3>
+                <div class="subjects-grid">
+                    <div class="subject-card">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=500&q=80" alt="Программирование" class="subject-thumb">
+                        <div class="subject-body">
+                            <h4>Языки и технология программирования</h4>
+                            <p>Лаб. работа №12: сессии и авторизация</p>
+                        </div>
+                    </div>
+                    <div class="subject-card">
+                        <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=500&q=80" alt="Сети" class="subject-thumb">
+                        <div class="subject-body">
+                            <h4>Компьютерные сети и безопасность</h4>
+                            <p>HTTPS, Cookie и защита данных</p>
+                        </div>
+                    </div>
+                    <div class="subject-card">
+                        <img src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=500&q=80" alt="Базы данных" class="subject-thumb">
+                        <div class="subject-body">
+                            <h4>Проектирование баз данных</h4>
+                            <p>Хранение учётных записей и сессий</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="noticeBox" class="notice"></div>
+
+        <div class="shell-footer">
+            CampusDesk · Лабораторная работа №12 (Вариант 1) · Тестовый аккаунт: <b>student01</b> / <b>12345</b>
+        </div>
+    </div>
+
+    <script>
+        const DEMO_STUDENT = {
+            login: 'student01',
+            password: '12345',
+            name: 'Алихан Сериков'
+        };
+
+        const mainShell = document.getElementById('mainShell');
+        const loginSection = document.getElementById('loginSection');
+        const cabinetSection = document.getElementById('cabinetSection');
+        const loginForm = document.getElementById('loginForm');
+        const noticeBox = document.getElementById('noticeBox');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const sessionTimerEl = document.getElementById('sessionTimer');
+        const themeToggle = document.getElementById('themeToggle');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+
+        let timerInterval = null;
+        let secondsLeft = 300;
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            themeToggle.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+        });
+
+        togglePassword.addEventListener('click', () => {
+            const nextType = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = nextType;
+            togglePassword.textContent = nextType === 'password' ? 'Показать' : 'Скрыть';
+        });
+
+        document.getElementById('fillDemoBtn').addEventListener('click', () => {
+            document.getElementById('login').value = DEMO_STUDENT.login;
+            document.getElementById('password').value = DEMO_STUDENT.password;
+            clearNotice();
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const loginVal = document.getElementById('login').value.trim();
+            const passVal = passwordInput.value.trim();
+
+            if (!loginVal || !passVal) {
+                showNotice('Заполните оба поля: логин и пароль.', 'error');
+                return;
+            }
+
+            if (loginVal === DEMO_STUDENT.login && passVal === DEMO_STUDENT.password) {
+                clearNotice();
+                openCabinet();
+            } else {
+                showNotice('Неверный логин или пароль.', 'error');
+            }
+        });
+
+        function openCabinet() {
+            loginSection.classList.add('hidden');
+            cabinetSection.classList.remove('hidden');
+            mainShell.classList.add('expanded');
+            startSessionTimer();
+        }
+
+        logoutBtn.addEventListener('click', () => {
+            closeCabinet('Вы вышли из кабинета. Сессия завершена.');
+        });
+
+        function closeCabinet(message) {
+            clearInterval(timerInterval);
+            cabinetSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+            mainShell.classList.remove('expanded');
+            loginForm.reset();
+            showNotice(message, 'success');
+        }
+
+        function startSessionTimer() {
+            secondsLeft = 300;
+            renderTimer();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsLeft -= 1;
+                renderTimer();
+                if (secondsLeft <= 0) {
+                    closeCabinet('Время сессии истекло. Войдите снова.');
+                }
+            }, 1000);
+        }
+
+        function renderTimer() {
+            const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+            const secs = String(secondsLeft % 60).padStart(2, '0');
+            sessionTimerEl.textContent = `Сессия: ${mins}:${secs}`;
+        }
+
+        function showNotice(text, type) {
+            noticeBox.textContent = text;
+            noticeBox.className = `notice ${type}`;
+        }
+
+        function clearNotice() {
+            noticeBox.className = 'notice';
+            noticeBox.textContent = '';
+        }
+    </script>
+</body>
+</html>

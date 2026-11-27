@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AegisCampus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #0f1311;
+            --bg-surface: #171d1a;
+            --bg-card: #1e2622;
+            --text-main: #f2f5f2;
+            --text-muted: #96a69d;
+            --border-line: #2b3630;
+            --input-bg: #111613;
+            --accent: #e07a5f;
+            --accent-hover: #c86449;
+            --accent-soft: rgba(224, 122, 95, 0.14);
+            --ok: #34d399;
+            --warn: #f2cc8f;
+            --danger: #f87171;
+            --role-student: #38bdf8;
+            --role-teacher: #c084fc;
+            --role-admin: #fb7185;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-theme {
+            --bg-canvas: #f5f2eb;
+            --bg-surface: #ffffff;
+            --bg-card: #faf7f2;
+            --text-main: #181c19;
+            --text-muted: #5c6860;
+            --border-line: #dfd9cd;
+            --input-bg: #ffffff;
+            --accent: #b85038;
+            --accent-hover: #973d28;
+            --accent-soft: rgba(184, 80, 56, 0.12);
+            --ok: #059669;
+            --warn: #b45309;
+            --danger: #dc2626;
+            --role-student: #0284c7;
+            --role-teacher: #7e22ce;
+            --role-admin: #be123c;
+            --shadow: 0 12px 28px rgba(24, 28, 25, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Manrope', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(circle at 86% 10%, var(--accent-soft), transparent 38%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 16px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .navbar {
+            width: 100%;
+            max-width: 1120px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: 16px;
+            padding: 14px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: #111613;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .session-pill {
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--ok);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .session-pill.warning {
+            background: rgba(242, 204, 143, 0.16);
+            color: var(--warn);
+            border-color: rgba(242, 204, 143, 0.45);
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-line);
+            background: var(--bg-card);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        .btn-danger:hover {
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        .alert-banner {
+            width: 100%;
+            max-width: 1120px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .alert-banner.error {
+            display: flex;
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+        }
+
+        .alert-banner.success {
+            display: flex;
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--ok);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+        }
+
+        .alert-banner.info {
+            display: flex;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 1120px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .login-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+        }
+
+        @media (max-width: 820px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .login-visual {
+            background: linear-gradient(to top, rgba(15, 19, 17, 0.92), rgba(224, 122, 95, 0.28)),
+                        url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
+            padding: 32px;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 320px;
+        }
+
+        .login-visual h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .login-visual p {
+            font-size: 13px;
+            color: rgba(248, 250, 252, 0.88);
+            line-height: 1.5;
+        }
+
+        .login-form-box {
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-line);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        .role-presets {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-line);
+        }
+
+        .role-presets p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .preset-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            font-size: 12px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px dashed var(--accent);
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent-soft);
+        }
+
+        .portal-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 14px 22px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-line);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-line);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .tab-btn.locked {
+            opacity: 0.65;
+        }
+
+        .portal-content {
+            padding: 24px;
+        }
+
+        .profile-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-line);
+            margin-bottom: 22px;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-left: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+        }
+
+        .role-student { color: var(--role-student); }
+        .role-teacher { color: var(--role-teacher); }
+        .role-admin { color: var(--role-admin); }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .course-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .course-card img {
+            width: 100%;
+            height: 118px;
+            object-fit: cover;
+        }
+
+        .course-card-body {
+            padding: 14px;
+        }
+
+        .course-card-body h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .course-card-body p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .device-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 12px;
+            gap: 10px;
+        }
+
+        .device-item.current {
+            border-left: 4px solid var(--ok);
+        }
+
+        .audit-log {
+            margin-top: 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-line);
+            color: var(--text-muted);
+            padding: 13px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 160px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand">
+            <div class="brand-mark">AC</div>
+            <div>
+                <h1>AegisCampus</h1>
+                <p>Лабораторная работа №12 · Вариант №20</p>
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <span id="sessionTimerPill" class="session-pill hidden">Сессия: 02:00</span>
+            <button type="button" id="extendSessionBtn" class="btn hidden">Продлить</button>
+            <button type="button" id="themeToggle" class="btn">Светлая тема</button>
+            <button type="button" id="logoutBtn" class="btn btn-danger hidden">Выйти</button>
+            <button type="button" id="logoutAllBtn" class="btn btn-danger hidden">Выйти со всех устройств</button>
+        </div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner" role="alert">
+        <span id="alertText"></span>
+        <button type="button" onclick="hideAlert()" style="background:none;border:none;color:inherit;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="main-wrapper">
+        <div id="loginCard" class="card login-layout">
+            <div class="login-visual">
+                <h2>Единый учебный портал</h2>
+                <p>Разграничение доступа по ролям (Student, Teacher, Admin), контроль времени сессии и отзыв активных устройств.</p>
+            </div>
+
+            <div class="login-form-box">
+                <h3 style="margin-bottom:6px;font-size:19px;">Вход в систему</h3>
+                <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+                    Введите логин и пароль или выберите тестовый аккаунт
+                </p>
+
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label for="loginInput">Логин</label>
+                        <input type="text" id="loginInput" placeholder="Например: student01" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordInput">Пароль</label>
+                        <input type="password" id="passwordInput" placeholder="Введите пароль">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceSelect">Текущее устройство</label>
+                        <select id="deviceSelect">
+                            <option value="Windows 11 · Chrome (Текущий ПК)">Windows 11 · Chrome (Текущий ПК)</option>
+                            <option value="iPhone 15 · Safari Mobile">iPhone 15 · Safari Mobile</option>
+                            <option value="MacBook Air · Firefox">MacBook Air · Firefox</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Войти</button>
+                </form>
+
+                <div class="role-presets">
+                    <p>Тестовые аккаунты:</p>
+                    <div class="preset-btns">
+                        <button type="button" class="preset-btn" onclick="fillAccount('student01', 'pass123')">Студент</button>
+                        <button type="button" class="preset-btn" onclick="fillAccount('teacher01', 'teach123')">Преподаватель</button>
+                        <button type="button" class="preset-btn" onclick="fillAccount('admin01', 'admin123')">Администратор</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="portalCard" class="card hidden">
+            <div class="portal-tabs">
+                <button type="button" class="tab-btn active" id="btnStudentTab" onclick="switchTab('studentTab', ['student', 'teacher', 'admin'])">
+                    Учебные курсы
+                </button>
+                <button type="button" class="tab-btn" id="btnTeacherTab" onclick="switchTab('teacherTab', ['teacher', 'admin'])">
+                    Журнал оценок (Teacher+)
+                </button>
+                <button type="button" class="tab-btn" id="btnAdminTab" onclick="switchTab('adminTab', ['admin'])">
+                    Безопасность (Admin)
+                </button>
+                <button type="button" class="tab-btn" id="btnSessionsTab" onclick="switchTab('sessionsTab', ['student', 'teacher', 'admin'])">
+                    Устройства и сессии
+                </button>
+            </div>
+
+            <div class="portal-content">
+                <div class="profile-banner">
+                    <div class="user-meta">
+                        <img
+                            id="userAvatar"
+                            src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=250&q=80"
+                            alt="Аватар"
+                            class="user-avatar"
+                        >
+                        <div>
+                            <h3>
+                                <span id="userFullName"></span>
+                                <span id="userRoleBadge" class="role-badge"></span>
+                            </h3>
+                            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+                                Session ID: <code id="sessionTokenDisplay" style="color:var(--accent);font-weight:700;"></code> · <span id="userDepartment"></span>
+                            </p>
+                        </div>
+                    </div>
+                    <div style="font-size:12px;color:var(--ok);font-weight:700;">Сессия активна</div>
+                </div>
+
+                <div id="studentTab" class="tab-panel">
+                    <h3>Образовательные модули</h3>
+                    <div class="grid-3">
+                        <div class="course-card">
+                            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80" alt="Веб-разработка">
+                            <div class="course-card-body">
+                                <h4>Языки и технология программирования</h4>
+                                <p>Токены доступа, OAuth 2.0 и управление жизненным циклом сессий.</p>
+                            </div>
+                        </div>
+                        <div class="course-card">
+                            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" alt="Безопасность">
+                            <div class="course-card-body">
+                                <h4>Защита веб-приложений</h4>
+                                <p>Параметры Cookie (HttpOnly, Secure, SameSite) и защита от XSS/CSRF.</p>
+                            </div>
+                        </div>
+                        <div class="course-card">
+                            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80" alt="Архитектура">
+                            <div class="course-card-body">
+                                <h4>Клиент-серверные системы</h4>
+                                <p>Ролевая модель доступа (RBAC) и отзыв сеансов на устройствах.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="teacherTab" class="tab-panel hidden">
+                    <h3>Ведомость группы ИС-21 (Teacher / Admin)</h3>
+                    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+                        Доступ открыт пользователям с ролью преподавателя или администратора.
+                    </p>
+                    <div class="device-list">
+                        <div class="device-item">
+                            <div><strong>Алихан Сериков</strong> (student01) — Лабораторная работа №12</div>
+                            <span style="color:var(--ok);font-weight:700;">100 / 100</span>
+                        </div>
+                        <div class="device-item">
+                            <div><strong>Айгерим Нурланова</strong> (student02) — Лабораторная работа №12</div>
+                            <span style="color:var(--accent);font-weight:700;">95 / 100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminTab" class="tab-panel hidden">
+                    <h3>Панель безопасности (Только Admin)</h3>
+                    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+                        Принудительный сброс всех активных сессий пользователя.
+                    </p>
+                    <div class="device-item">
+                        <div>
+                            <strong>Глобальный выход со всех устройств</strong>
+                            <p style="font-size:12px;color:var(--text-muted);">Завершает текущий и удалённые сеансы.</p>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="logoutAllDevices()">Сбросить все сессии</button>
+                    </div>
+                </div>
+
+                <div id="sessionsTab" class="tab-panel hidden">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                        <div>
+                            <h3>Активные сессии на устройствах</h3>
+                            <p style="font-size:13px;color:var(--text-muted);">Управление сеансами и журнал событий.</p>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="logoutAllDevices()">Выйти со всех устройств</button>
+                    </div>
+
+                    <div id="deviceListContainer" class="device-list"></div>
+
+                    <h4 style="margin-top:20px;font-size:13px;">Журнал событий</h4>
+                    <div id="auditLog" class="audit-log"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS = {
+            student01: {
+                password: 'pass123',
+                name: 'Алихан Сериков',
+                role: 'student',
+                roleLabel: 'Студент',
+                dept: 'Факультет ИТ · Группа ИС-21',
+                avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80'
+            },
+            teacher01: {
+                password: 'teach123',
+                name: 'Марат Оспанов',
+                role: 'teacher',
+                roleLabel: 'Преподаватель',
+                dept: 'Кафедра программной инженерии',
+                avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=250&q=80'
+            },
+            admin01: {
+                password: 'admin123',
+                name: 'Елена Ким',
+                role: 'admin',
+                roleLabel: 'Администратор',
+                dept: 'Отдел информационной безопасности',
+                avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80'
+            }
+        };
+
+        let currentUser = null;
+        let currentSessionId = null;
+        let sessionSeconds = 120;
+        let sessionTimer = null;
+        let activeDevices = [];
+
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            themeToggle.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+        });
+
+        function fillAccount(login, pass) {
+            document.getElementById('loginInput').value = login;
+            document.getElementById('passwordInput').value = pass;
+            hideAlert();
+        }
+
+        function logEvent(message) {
+            const logBox = document.getElementById('auditLog');
+            const time = new Date().toLocaleTimeString('ru-RU');
+            logBox.innerHTML = `[${time}] ${message}<br>` + logBox.innerHTML;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const login = document.getElementById('loginInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            const device = document.getElementById('deviceSelect').value;
+
+            if (!login || !password) {
+                showAlert('HTTP 400: укажите логин и пароль.', 'error');
+                return;
+            }
+
+            const account = USERS[login];
+            if (!account || account.password !== password) {
+                showAlert('HTTP 401: неверный логин или пароль.', 'error');
+                return;
+            }
+
+            currentUser = { login, ...account };
+            currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+            activeDevices = [
+                { id: currentSessionId, name: device, ip: '185.48.112.14', time: 'Сейчас', current: true },
+                { id: 'sess_MOB8821', name: 'Android 14 · Chrome Mobile', ip: '185.48.112.89', time: '2 часа назад', current: false },
+                { id: 'sess_LAB4092', name: 'Аудитория №304 · Edge', ip: '10.24.15.104', time: 'Вчера, 16:40', current: false }
+            ];
+
+            document.getElementById('auditLog').innerHTML = '';
+            openPortal();
+            showAlert(`Вход выполнен (${currentUser.roleLabel}).`, 'success');
+            logEvent(`LOGIN: user=${login}, role=${currentUser.role}, session=${currentSessionId}`);
+        });
+
+        function openPortal() {
+            document.getElementById('loginCard').classList.add('hidden');
+            document.getElementById('portalCard').classList.remove('hidden');
+
+            document.getElementById('sessionTimerPill').classList.remove('hidden');
+            document.getElementById('extendSessionBtn').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('logoutAllBtn').classList.remove('hidden');
+
+            document.getElementById('userFullName').textContent = currentUser.name;
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            document.getElementById('userDepartment').textContent = currentUser.dept;
+            document.getElementById('sessionTokenDisplay').textContent = currentSessionId;
+
+            const badge = document.getElementById('userRoleBadge');
+            badge.textContent = currentUser.roleLabel;
+            badge.className = 'role-badge role-' + currentUser.role;
+
+            document.getElementById('btnTeacherTab').classList.toggle('locked', currentUser.role === 'student');
+            document.getElementById('btnAdminTab').classList.toggle('locked', currentUser.role !== 'admin');
+
+            switchTab('studentTab', ['student', 'teacher', 'admin'], true);
+            renderDevices();
+            startTimer();
+        }
+
+        function switchTab(tabId, allowedRoles, silent = false) {
+            if (!currentUser) {
+                showAlert('HTTP 401: требуется авторизация.', 'error');
+                return;
+            }
+
+            if (!allowedRoles.includes(currentUser.role)) {
+                if (!silent) {
+                    showAlert(`HTTP 403: недостаточно прав для роли «${currentUser.roleLabel}».`, 'error');
+                    logEvent(`DENIED (403): user=${currentUser.login} -> ${tabId}`);
+                }
+                return;
+            }
+
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const activeMap = {
+                studentTab: 'btnStudentTab',
+                teacherTab: 'btnTeacherTab',
+                adminTab: 'btnAdminTab',
+                sessionsTab: 'btnSessionsTab'
+            };
+            if (activeMap[tabId]) {
+                document.getElementById(activeMap[tabId]).classList.add('active');
+            }
+        }
+
+        function renderDevices() {
+            const container = document.getElementById('deviceListContainer');
+            container.innerHTML = '';
+
+            activeDevices.forEach(dev => {
+                const row = document.createElement('div');
+                row.className = `device-item ${dev.current ? 'current' : ''}`;
+                row.innerHTML = `
+                    <div>
+                        <strong>${dev.name}</strong>
+                        ${dev.current ? '<span style="color:var(--ok);font-size:12px;font-weight:700;"> (Текущее устройство)</span>' : ''}
+                        <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                            ID: <code>${dev.id}</code> · IP: ${dev.ip} · ${dev.time}
+                        </p>
+                    </div>
+                    ${
+                        dev.current
+                            ? '<span style="font-size:12px;font-weight:700;color:var(--ok);">Активна</span>'
+                            : `<button type="button" class="btn" onclick="terminateSingleDevice('${dev.id}')">Завершить</button>`
+                    }
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function terminateSingleDevice(sessionId) {
+            activeDevices = activeDevices.filter(d => d.id !== sessionId);
+            renderDevices();
+            logEvent(`REVOKE SESSION: ${sessionId}`);
+            showAlert(`Сессия ${sessionId} завершена.`, 'info');
+        }
+
+        function logoutAllDevices() {
+            logEvent(`GLOBAL LOGOUT: all sessions revoked for ${currentUser ? currentUser.login : 'user'}`);
+            activeDevices = [];
+            endSession('Вы вышли со всех устройств. Все сессии закрыты.');
+        }
+
+        function logoutCurrent() {
+            logEvent(`LOGOUT: session=${currentSessionId} closed`);
+            endSession('Вы вышли из системы на текущем устройстве.');
+        }
+
+        function endSession(message) {
+            clearInterval(sessionTimer);
+            currentUser = null;
+            currentSessionId = null;
+
+            document.getElementById('portalCard').classList.add('hidden');
+            document.getElementById('loginCard').classList.remove('hidden');
+
+            document.getElementById('sessionTimerPill').classList.add('hidden');
+            document.getElementById('extendSessionBtn').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('logoutAllBtn').classList.add('hidden');
+
+            document.getElementById('loginForm').reset();
+            showAlert(message, 'info');
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', logoutCurrent);
+        document.getElementById('logoutAllBtn').addEventListener('click', logoutAllDevices);
+
+        document.getElementById('extendSessionBtn').addEventListener('click', () => {
+            if (!currentUser) return;
+            sessionSeconds = 120;
+            renderTimer();
+            logEvent(`EXTEND SESSION: ${currentSessionId}`);
+            showAlert('Время сессии продлено на 2 минуты.', 'success');
+        });
+
+        function startTimer() {
+            sessionSeconds = 120;
+            renderTimer();
+            clearInterval(sessionTimer);
+            sessionTimer = setInterval(() => {
+                sessionSeconds -= 1;
+                renderTimer();
+                if (sessionSeconds <= 0) {
+                    endSession('Время сессии истекло. Выполните вход повторно.');
+                }
+            }, 1000);
+        }
+
+        function renderTimer() {
+            const pill = document.getElementById('sessionTimerPill');
+            const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
+            const secs = String(sessionSeconds % 60).padStart(2, '0');
+            pill.textContent = `Сессия: ${mins}:${secs}`;
+            pill.classList.toggle('warning', sessionSeconds <= 30);
+        }
+
+        function showAlert(text, type) {
+            const banner = document.getElementById('alertBanner');
+            document.getElementById('alertText').textContent = text;
+            banner.className = `alert-banner ${type}`;
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBanner').className = 'alert-banner';
+        }
+    </script>
+</body>
+</html>

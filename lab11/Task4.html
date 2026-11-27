@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="slate-amber">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseClock</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #111311;
+      --bg-surface: #1a1e1b;
+      --bg-input: #121513;
+      --text-main: #f4f5f0;
+      --text-muted: #9ea69c;
+      --line: rgba(244, 245, 240, 0.12);
+      --accent: #eab308;
+      --accent-text: #111311;
+      --ok: #22c55e;
+      --warn: #f97316;
+      --danger: #ef4444;
+      --panel-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="paper"] {
+      --bg-canvas: #f5f3ec;
+      --bg-surface: #ffffff;
+      --bg-input: #f0ede4;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --line: rgba(24, 24, 27, 0.12);
+      --accent: #0d9488;
+      --accent-text: #ffffff;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --panel-shadow: 0 10px 24px rgba(24, 24, 27, 0.08);
+    }
+
+    [data-theme="violet-night"] {
+      --bg-canvas: #120d1d;
+      --bg-surface: #1e1630;
+      --bg-input: #150f24;
+      --text-main: #f5f3ff;
+      --text-muted: #b7aad9;
+      --line: rgba(196, 181, 253, 0.16);
+      --accent: #a855f7;
+      --accent-text: #ffffff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --panel-shadow: 0 14px 34px rgba(10, 6, 20, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 85% 10%, rgba(234, 179, 8, 0.08), transparent 35%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .counter-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .counter-chip strong {
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .theme-switcher {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .theme-option {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-option.is-active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .container {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px;
+      flex: 1;
+    }
+
+    .creator-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: var(--panel-shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 0 20px;
+      height: 40px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .form-error {
+      width: 100%;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .timers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .clock-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--timer-accent, var(--accent));
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--panel-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .clock-card.is-running {
+      border-color: var(--ok);
+      border-top-color: var(--ok);
+    }
+
+    .clock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .clock-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-emoji {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .clock-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .remove-btn:hover {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .dial-box {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dial-digits {
+      font-family: 'Space Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .dial-state {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .dial-state.running { color: var(--ok); }
+    .dial-state.finished { color: var(--danger); }
+
+    .mini-ring {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+      flex-shrink: 0;
+    }
+
+    .mini-ring-track {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6;
+    }
+
+    .mini-ring-bar {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear;
+    }
+
+    .main-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-go {
+      background: var(--ok);
+      color: #09130c;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-go:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-hold {
+      background: var(--warn);
+      color: #160c03;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-restore {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .step-btn {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--line);
+      padding: 8px 0;
+      border-radius: 9px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .meta-line {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .report-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: var(--panel-shadow);
+    }
+
+    .report-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .report-toggle h3 {
+      font-size: 16px;
+    }
+
+    .report-body {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tree-box {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--ok);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .qa-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .qa-card {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .qa-card strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--line);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function playTone(freq = 540, duration = 0.08) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playDoneChime() {
+      playTone(820, 0.14);
+      setTimeout(() => playTone(1046, 0.22), 160);
+    }
+
+    function formatClock(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function ThemeBar({ activeTheme, onChangeTheme }) {
+      const options = [
+        { id: 'slate-amber', label: 'Олива' },
+        { id: 'paper', label: 'Светлая' },
+        { id: 'violet-night', label: 'Фиолет' }
+      ];
+
+      return (
+        <div className="theme-switcher">
+          {options.map(opt => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`theme-option ${activeTheme === opt.id ? 'is-active' : ''}`}
+              onClick={() => {
+                playTone(620);
+                onChangeTheme(opt.id);
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    function TimerBuilder({ onCreate }) {
+      const [title, setTitle] = useState('');
+      const [minutes, setMinutes] = useState(15);
+      const [icon, setIcon] = useState('⏱️');
+      const [color, setColor] = useState('#eab308');
+      const [error, setError] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!title.trim()) {
+          setError('Укажите название таймера.');
+          return;
+        }
+        const mins = Number(minutes);
+        if (Number.isNaN(mins) || mins < 0 || mins > 180) {
+          setError('Введите число минут от 0 до 180.');
+          return;
+        }
+        setError('');
+        playTone(700);
+        onCreate({
+          id: Date.now() + Math.random(),
+          title: title.trim(),
+          initialMinutes: mins,
+          icon,
+          accentColor: color
+        });
+        setTitle('');
+      };
+
+      return (
+        <form className="creator-card" onSubmit={handleSubmit}>
+          <div className="field" style={{ flex: 2 }}>
+            <label>Название таймера</label>
+            <input
+              type="text"
+              placeholder="Например: Подготовка к защите"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+
+          <div className="field" style={{ maxWidth: '140px' }}>
+            <label>Минуты (props)</label>
+            <input
+              type="number"
+              min="0"
+              max="180"
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
+          </div>
+
+          <div className="field" style={{ maxWidth: '130px' }}>
+            <label>Значок</label>
+            <select value={icon} onChange={(e) => setIcon(e.target.value)}>
+              <option value="⏱️">⏱️ Фокус</option>
+              <option value="📖">📖 Чтение</option>
+              <option value="🍵">🍵 Пауза</option>
+              <option value="💻">💻 Код</option>
+              <option value="🏃">🏃 Разминка</option>
+            </select>
+          </div>
+
+          <div className="field" style={{ maxWidth: '140px' }}>
+            <label>Акцент</label>
+            <select value={color} onChange={(e) => setColor(e.target.value)}>
+              <option value="#eab308">Янтарный</option>
+              <option value="#22c55e">Зелёный</option>
+              <option value="#06b6d4">Бирюзовый</option>
+              <option value="#f97316">Оранжевый</option>
+              <option value="#a855f7">Фиолетовый</option>
+            </select>
+          </div>
+
+          <button type="submit" className="add-btn">+ Создать</button>
+          {error && <div className="form-error">{error}</div>}
+        </form>
+      );
+    }
+
+    function CountdownCard({ id, title, initialMinutes, icon, accentColor, onAction, onRemove, canRemove }) {
+      const [secondsLeft, setSecondsLeft] = useState(initialMinutes * 60);
+      const [running, setRunning] = useState(false);
+
+      useEffect(() => {
+        if (!running) return;
+        const timer = setInterval(() => {
+          setSecondsLeft(prev => {
+            if (prev <= 1) {
+              setRunning(false);
+              playDoneChime();
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [running]);
+
+      const adjustMinutes = (deltaMins) => {
+        setSecondsLeft(prev => {
+          const updated = Math.max(0, prev + deltaMins * 60);
+          if (updated !== prev) {
+            playTone(deltaMins > 0 ? 580 : 420);
+            onAction();
+          }
+          if (updated === 0) setRunning(false);
+          return updated;
+        });
+      };
+
+      const toggleStartPause = () => {
+        if (secondsLeft === 0) return;
+        playTone(running ? 390 : 660);
+        setRunning(prev => !prev);
+        onAction();
+      };
+
+      const resetTimer = () => {
+        playTone(340);
+        setRunning(false);
+        setSecondsLeft(initialMinutes * 60);
+        onAction();
+      };
+
+      const radius = 26;
+      const circumference = 2 * Math.PI * radius;
+      const scaleMax = Math.max(3600, initialMinutes * 60, secondsLeft);
+      const ratio = secondsLeft / scaleMax;
+      const dashOffset = circumference * (1 - ratio);
+
+      const statusLabel = secondsLeft === 0
+        ? 'Время вышло'
+        : running
+          ? 'Идёт отсчёт'
+          : 'Пауза';
+
+      const statusClass = secondsLeft === 0
+        ? 'finished'
+        : running
+          ? 'running'
+          : '';
+
+      return (
+        <article
+          className={`clock-card ${running ? 'is-running' : ''}`}
+          style={{ '--timer-accent': accentColor }}
+        >
+          <div className="clock-top">
+            <div className="clock-name-wrap">
+              <span className="clock-emoji">{icon}</span>
+              <h2 className="clock-name">{title}</h2>
+            </div>
+            {canRemove && (
+              <button
+                type="button"
+                className="remove-btn"
+                title="Удалить"
+                onClick={() => onRemove(id)}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="dial-box">
+            <div>
+              <div className="dial-digits">{formatClock(secondsLeft)}</div>
+              <div className={`dial-state ${statusClass}`}>{statusLabel}</div>
+            </div>
+            <svg className="mini-ring" viewBox="0 0 68 68">
+              <circle className="mini-ring-track" cx="34" cy="34" r={radius} />
+              <circle
+                className="mini-ring-bar"
+                cx="34"
+                cy="34"
+                r={radius}
+                stroke={secondsLeft === 0 ? '#ef4444' : accentColor}
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+              />
+            </svg>
+          </div>
+
+          <div className="main-actions">
+            {!running ? (
+              <button
+                type="button"
+                className="btn-go"
+                disabled={secondsLeft === 0}
+                onClick={toggleStartPause}
+              >
+                ▶ Старт
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-hold"
+                onClick={toggleStartPause}
+              >
+                ⏸ Пауза
+              </button>
+            )}
+            <button type="button" className="btn-restore" onClick={resetTimer}>
+              ↺ Сброс ({initialMinutes}м)
+            </button>
+          </div>
+
+          <div className="step-grid">
+            <button type="button" className="step-btn" disabled={secondsLeft === 0} onClick={() => adjustMinutes(-5)}>-5м</button>
+            <button type="button" className="step-btn" disabled={secondsLeft === 0} onClick={() => adjustMinutes(-1)}>-1м</button>
+            <button type="button" className="step-btn" onClick={() => adjustMinutes(1)}>+1м</button>
+            <button type="button" className="step-btn" onClick={() => adjustMinutes(5)}>+5м</button>
+          </div>
+
+          <div className="meta-line">
+            props.initialMinutes = {initialMinutes} · state = {formatClock(secondsLeft)}
+          </div>
+        </article>
+      );
+    }
+
+    function LabReport() {
+      const [expanded, setExpanded] = useState(false);
+
+      const testRows = [
+        ['Начальное состояние', 'Открытие страницы', '3 карточки (25:00, 05:00, 01:00)', 'Отрисованы на паузе', 'Пройден'],
+        ['Запуск и шаг минут', 'Клик «▶ Старт» и «+1м»', 'Секундный отсчёт и сдвиг на +60с', 'Работает корректно', 'Пройден'],
+        ['Пауза и продолжение', 'Клик «⏸ Пауза» → «▶ Старт»', 'Остановка и возобновление без сброса', 'Значение сохранено', 'Пройден'],
+        ['Сброс к исходному', 'Клик «↺ Сброс»', 'Возврат к initialMinutes', 'Сброс выполнен', 'Пройден'],
+        ['Граничные случаи', '00:00 и пустое название', 'Блокировка старта и текст ошибки', 'Ошибки перехвачены', 'Пройден']
+      ];
+
+      const faq = [
+        ['1. Что такое компонент?', 'Изолированный фрагмент UI с собственной разметкой, логикой и состоянием.'],
+        ['2. Зачем нужны props?', 'Для передачи параметров и колбэков от родителя к дочернему компоненту.'],
+        ['3. Почему props только для чтения?', 'Данные идут сверху вниз, чтобы изменение не обходило жизненный цикл React.'],
+        ['4. Что такое state?', 'Внутреннее состояние компонента, при смене которого React обновляет DOM.'],
+        ['5. Как работает useState?', 'Возвращает текущее значение состояния и функцию для его обновления.'],
+        ['6. Когда запускается рендер?', 'После вызова сеттера state или при обновлении переданных props.'],
+        ['7. Как вешается клик в React?', 'Через JSX-атрибут onClick={handler}.'],
+        ['8. Почему нельзя менять state напрямую?', 'Мутация переменной не уведомляет React о необходимости перерисовать UI.'],
+        ['9. Отличие state от props?', 'State меняется внутри компонента, props приходят извне.'],
+        ['10. Передача события родителю?', 'Родитель передаёт функцию-обработчик через props.'],
+        ['11. Управляемый инпут — это как?', 'Значение поля хранится в state (value + onChange).'],
+        ['12. Независимость экземпляров?', 'У каждой карточки свой useState, поэтому запуск одного не влияет на другие.']
+      ];
+
+      return (
+        <section className="report-panel">
+          <div className="report-toggle" onClick={() => setExpanded(prev => !prev)}>
+            <h3>Отчёт и контрольные вопросы • Вариант № 4</h3>
+            <span>{expanded ? '▲ Скрыть' : '▼ Показать'}</span>
+          </div>
+
+          {expanded && (
+            <div className="report-body">
+              <div className="tree-box">
+                <strong>Дерево компонентов:</strong><br />
+                App (state: timers, theme, actionCount)<br />
+                ├── ThemeBar (props: activeTheme, onChangeTheme)<br />
+                ├── TimerBuilder (state: title, minutes, icon, color, error | props: onCreate)<br />
+                └── CountdownCard (props: title, initialMinutes, icon, accentColor | state: secondsLeft, running)
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Сценарий</th>
+                      <th>Действие</th>
+                      <th>Ожидание</th>
+                      <th>Результат</th>
+                      <th>Статус</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {testRows.map(([type, act, exp, res, st], idx) => (
+                      <tr key={idx}>
+                        <td>{type}</td>
+                        <td>{act}</td>
+                        <td>{exp}</td>
+                        <td>{res}</td>
+                        <td><span className="badge-ok">{st}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="qa-list">
+                {faq.map(([q, a], i) => (
+                  <div className="qa-card" key={i}>
+                    <strong>{q}</strong>
+                    <span>{a}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    function App() {
+      const [theme, setTheme] = useState('slate-amber');
+      const [actionCount, setActionCount] = useState(0);
+      const [timers, setTimers] = useState([
+        { id: 1, title: 'Рабочий блок', initialMinutes: 25, icon: '💻', accentColor: '#eab308' },
+        { id: 2, title: 'Короткий отдых', initialMinutes: 5, icon: '🍵', accentColor: '#22c55e' },
+        { id: 3, title: 'Быстрый старт', initialMinutes: 1, icon: '⏱️', accentColor: '#06b6d4' }
+      ]);
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+      }, [theme]);
+
+      const handleAddTimer = (newTimer) => {
+        setTimers(prev => [...prev, newTimer]);
+        setActionCount(c => c + 1);
+      };
+
+      const handleRemoveTimer = (id) => {
+        playTone(300);
+        setTimers(prev => prev.filter(t => t.id !== id));
+      };
+
+      const handleAction = () => {
+        setActionCount(c => c + 1);
+      };
+
+      return (
+        <>
+          <header className="topbar">
+            <div className="brand">
+              <div className="brand-mark">PC</div>
+              <div>
+                <div className="brand-title">PulseClock</div>
+                <div className="brand-sub">Лабораторная работа № 11 · Вариант 4</div>
+              </div>
+            </div>
+
+            <div className="topbar-actions">
+              <div className="counter-chip">
+                Действий: <strong>{actionCount}</strong> · Таймеров: <strong>{timers.length}</strong>
+              </div>
+              <ThemeBar activeTheme={theme} onChangeTheme={setTheme} />
+            </div>
+          </header>
+
+          <main className="container">
+            <TimerBuilder onCreate={handleAddTimer} />
+
+            <div className="timers-grid">
+              {timers.map(timer => (
+                <CountdownCard
+                  key={timer.id}
+                  id={timer.id}
+                  title={timer.title}
+                  initialMinutes={timer.initialMinutes}
+                  icon={timer.icon}
+                  accentColor={timer.accentColor}
+                  onAction={handleAction}
+                  onRemove={handleRemoveTimer}
+                  canRemove={timers.length > 1}
+                />
+              ))}
+            </div>
+
+            <LabReport />
+          </main>
+
+          <footer>PulseClock · React + Babel Standalone</footer>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html> 

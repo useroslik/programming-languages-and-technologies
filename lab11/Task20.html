@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="charcoal-gold">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NomadBite</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #0e100f;
+      --bg-surface: #171a18;
+      --bg-field: #111412;
+      --text-main: #f5f5f0;
+      --text-muted: #9ca39b;
+      --line: rgba(245, 245, 240, 0.12);
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="sand"] {
+      --bg-canvas: #f6f4ee;
+      --bg-surface: #ffffff;
+      --bg-field: #efece3;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --line: rgba(24, 24, 27, 0.12);
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --card-shadow: 0 10px 24px rgba(24, 24, 27, 0.08);
+    }
+
+    [data-theme="pine"] {
+      --bg-canvas: #071511;
+      --bg-surface: #0e241e;
+      --bg-field: #091a15;
+      --text-main: #ecfdf5;
+      --text-muted: #7dd3b0;
+      --line: rgba(125, 211, 176, 0.18);
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --card-shadow: 0 14px 34px rgba(3, 12, 9, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 18% 8%, rgba(245, 158, 11, 0.09), transparent 36%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+      padding: 15px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #111412;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .theme-group {
+      display: flex;
+      background: var(--bg-field);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #111412;
+    }
+
+    main {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px;
+      flex: 1;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 26px;
+      align-items: start;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--card-shadow);
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #111412;
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input,
+    .sort-select {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input {
+      width: 210px;
+    }
+
+    .search-input:focus,
+    .sort-select:focus {
+      border-color: var(--accent);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+
+    .dish-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dish-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .dish-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      background: var(--bg-field);
+      overflow: hidden;
+    }
+
+    .dish-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dish-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(14, 16, 15, 0.82);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .dish-kcal {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(14, 16, 15, 0.82);
+      color: #e5e7eb;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .dish-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .dish-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dish-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .options-box {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .size-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .size-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text-muted);
+      padding: 5px 0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background: var(--accent);
+      color: #111412;
+      border-color: var(--accent);
+    }
+
+    .addon-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .addon-label input {
+      accent-color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .dish-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .dish-price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #111412;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-hover);
+    }
+
+    .order-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+      position: sticky;
+      top: 84px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .order-header h2 {
+      font-size: 18px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 32px 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+
+    .order-item {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .order-item-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .order-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .order-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .order-item-price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px 5px;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 14px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .qty-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .promo-input {
+      flex: 1;
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .btn-promo {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-box {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 6px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .btn-checkout {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--ok);
+      color: #07150c;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: center;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .custom-dish-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .custom-dish-bar h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .custom-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .report-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .report-content {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .arch-box {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .status-pass {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--line);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const INITIAL_MENU = [
+      {
+        id: 1,
+        name: 'Бургер «Чёрный Ангус»',
+        category: 'Бургеры',
+        price: 2890,
+        kcal: 680,
+        desc: 'Мраморная говядина на гриле, выдержанный чеддер, карамелизированный лук и соус.',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Двойной бекон и сыр',
+        addonPrice: 550
+      },
+      {
+        id: 2,
+        name: 'Пицца «Маргарита»',
+        category: 'Пицца',
+        price: 3200,
+        kcal: 820,
+        desc: 'Тонкое тесто на закваске, томаты, свежая моцарелла и базилик.',
+        image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Сырный бортик',
+        addonPrice: 650
+      },
+      {
+        id: 3,
+        name: 'Ролл «Филадельфия»',
+        category: 'Роллы',
+        price: 3450,
+        kcal: 490,
+        desc: 'Охлаждённый лосось, сливочный сыр, авокадо и хрустящий огурец.',
+        image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Икра тобико и унаги',
+        addonPrice: 490
+      },
+      {
+        id: 4,
+        name: 'Паста «Карбонара»',
+        category: 'Горячее',
+        price: 2650,
+        kcal: 610,
+        desc: 'Спагетти аль денте, панчетта, соус из желтков и пармезан.',
+        image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Трюфельное масло',
+        addonPrice: 450
+      },
+      {
+        id: 5,
+        name: 'Салат «Цезарь»',
+        category: 'Салаты',
+        price: 2190,
+        kcal: 380,
+        desc: 'Листья романо, куриное филе, крутоны, пармезан и фирменная заправка.',
+        image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Тигровые креветки',
+        addonPrice: 790
+      },
+      {
+        id: 6,
+        name: 'Десерт «Тирамису»',
+        category: 'Десерты',
+        price: 1750,
+        kcal: 410,
+        desc: 'Крем на основе маскарпоне, савоярди с эспрессо и какао.',
+        image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=700&q=80',
+        addonName: 'Шарик пломбира',
+        addonPrice: 350
+      }
+    ];
+
+    function playTone(freq = 540) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (_) {}
+    }
+
+    function MenuItem({ dish, onAddToOrder }) {
+      const [size, setSize] = useState('Стандарт');
+      const [withAddon, setWithAddon] = useState(false);
+
+      const sizeMultiplier = size === 'Большая (XL)' ? 1.25 : 1;
+      const finalPrice = Math.round(dish.price * sizeMultiplier) + (withAddon ? dish.addonPrice : 0);
+
+      const handleAdd = () => {
+        playTone(640);
+        onAddToOrder({
+          key: `${dish.id}-${size}-${withAddon}`,
+          id: dish.id,
+          name: dish.name,
+          image: dish.image,
+          size,
+          addon: withAddon ? dish.addonName : null,
+          unitPrice: finalPrice
+        });
+      };
+
+      return (
+        <article className="dish-card">
+          <div className="dish-img-wrap">
+            <img
+              className="dish-img"
+              src={dish.image}
+              alt={dish.name}
+              onError={(e) => {
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80';
+              }}
+            />
+            <span className="dish-badge">{dish.category}</span>
+            <span className="dish-kcal">{dish.kcal} ккал</span>
+          </div>
+
+          <div className="dish-body">
+            <h3 className="dish-title">{dish.name}</h3>
+            <p className="dish-desc">{dish.desc}</p>
+
+            <div className="options-box">
+              <div className="size-row">
+                {['Стандарт', 'Большая (XL)'].map(s => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`size-btn ${size === s ? 'active' : ''}`}
+                    onClick={() => setSize(s)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+
+              {dish.addonName && (
+                <label className="addon-label">
+                  <span>
+                    <input
+                      type="checkbox"
+                      checked={withAddon}
+                      onChange={(e) => setWithAddon(e.target.checked)}
+                    />
+                    {dish.addonName}
+                  </span>
+                  <strong>+{dish.addonPrice} ₸</strong>
+                </label>
+              )}
+            </div>
+
+            <div className="dish-footer">
+              <span className="dish-price">{finalPrice.toLocaleString('ru-RU')} ₸</span>
+              <button type="button" className="btn-add" onClick={handleAdd}>
+                + В заказ
+              </button>
+            </div>
+          </div>
+        </article>
+      );
+    }
+
+    function OrderRow({ item, onUpdateQty }) {
+      return (
+        <div className="order-item">
+          <img className="order-item-img" src={item.image} alt={item.name} />
+          <div className="order-item-info">
+            <div className="order-item-title">{item.name}</div>
+            <div className="order-item-meta">
+              {item.size}{item.addon ? ` · +${item.addon}` : ''}
+            </div>
+            <div className="order-item-price">
+              {(item.unitPrice * item.qty).toLocaleString('ru-RU')} ₸
+            </div>
+          </div>
+          <div className="qty-controls">
+            <button type="button" className="qty-btn" onClick={() => onUpdateQty(item.key, -1)}>−</button>
+            <span className="qty-val">{item.qty}</span>
+            <button type="button" className="qty-btn" onClick={() => onUpdateQty(item.key, 1)}>+</button>
+          </div>
+        </div>
+      );
+    }
+
+    function AddDishForm({ onCreateDish }) {
+      const [name, setName] = useState('');
+      const [category, setCategory] = useState('Бургеры');
+      const [price, setPrice] = useState(2500);
+      const [image, setImage] = useState('');
+      const [error, setError] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!name.trim()) {
+          setError('Введите название блюда.');
+          return;
+        }
+        const numPrice = Number(price);
+        if (Number.isNaN(numPrice) || numPrice <= 0) {
+          setError('Укажите цену больше 0.');
+          return;
+        }
+        setError('');
+        playTone(720);
+        onCreateDish({
+          id: Date.now(),
+          name: name.trim(),
+          category,
+          price: numPrice,
+          kcal: 520,
+          desc: 'Пользовательское блюдо, добавленное в каталог.',
+          image: image.trim() || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80',
+          addonName: 'Фирменный соус',
+          addonPrice: 350
+        });
+        setName('');
+        setImage('');
+      };
+
+      return (
+        <section className="custom-dish-bar">
+          <h3>Добавить своё блюдо в меню</h3>
+          <form className="custom-form" onSubmit={handleSubmit}>
+            <div className="field">
+              <label>Название</label>
+              <input
+                type="text"
+                placeholder="Например: Стейк Рибай"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label>Категория</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="Бургеры">Бургеры</option>
+                <option value="Пицца">Пицца</option>
+                <option value="Роллы">Роллы</option>
+                <option value="Горячее">Горячее</option>
+                <option value="Салаты">Салаты</option>
+                <option value="Десерты">Десерты</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label>Цена (₸)</label>
+              <input
+                type="number"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label>Ссылка на фото (URL)</label>
+              <input
+                type="url"
+                placeholder="https://images.unsplash.com/..."
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="btn-add" style={{ height: '36px' }}>
+              + Добавить
+            </button>
+          </form>
+          {error && <div className="error-text">{error}</div>}
+        </section>
+      );
+    }
+
+    function DefenseReport() {
+      const [open, setOpen] = useState(false);
+
+      const tests = [
+        ['Начальное состояние', 'Открытие страницы', 'Показаны 6 блюд, заказ пуст', 'Пройден'],
+        ['Выбор опций и добавление', 'XL + доп. опция + «В заказ»', 'Цена пересчитана, позиция в заказе', 'Пройден'],
+        ['Изменение количества', 'Кнопки «+» и «−» в заказе', 'Сумма обновляется, при 0 удаляется', 'Пройден'],
+        ['Промокод и оформление', 'Ввод NOMAD10 + «Оформить»', 'Скидка 10%, заказ очищен, уведомление', 'Пройден'],
+        ['Валидация нового блюда', 'Пустое название или цена <= 0', 'Выводится сообщение об ошибке', 'Пройден']
+      ];
+
+      return (
+        <section className="report-section">
+          <div className="report-header" onClick={() => setOpen(o => !o)}>
+            <h3>Отчёт и тест-кейсы · Вариант № 20</h3>
+            <span>{open ? '▲ Скрыть' : '▼ Показать'}</span>
+          </div>
+
+          {open && (
+            <div className="report-content">
+              <div className="arch-box">
+                <strong>Компоненты:</strong><br />
+                App (theme, menu, order, category, search, sort, promoCode, discountRate, toast)<br />
+                ├── MenuItem (props: dish, onAddToOrder | state: size, withAddon)<br />
+                ├── OrderRow (props: item, onUpdateQty)<br />
+                └── AddDishForm (props: onCreateDish | state: name, category, price, image, error)
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Сценарий</th>
+                      <th>Действие</th>
+                      <th>Ожидание</th>
+                      <th>Статус</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tests.map(([type, act, exp, st], idx) => (
+                      <tr key={idx}>
+                        <td><strong>{type}</strong></td>
+                        <td>{act}</td>
+                        <td>{exp}</td>
+                        <td><span className="status-pass">{st}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    function App() {
+      const [theme, setTheme] = useState('charcoal-gold');
+      const [menu, setMenu] = useState(INITIAL_MENU);
+      const [order, setOrder] = useState([]);
+      const [category, setCategory] = useState('Все');
+      const [search, setSearch] = useState('');
+      const [sortBy, setSortBy] = useState('default');
+      const [promoInput, setPromoInput] = useState('');
+      const [discountRate, setDiscountRate] = useState(0);
+      const [toast, setToast] = useState('');
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+      }, [theme]);
+
+      const categories = ['Все', ...Array.from(new Set(menu.map(d => d.category)))];
+
+      const visibleMenu = menu
+        .filter(d => category === 'Все' || d.category === category)
+        .filter(d => {
+          const q = search.trim().toLowerCase();
+          if (!q) return true;
+          return d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (sortBy === 'price-asc') return a.price - b.price;
+          if (sortBy === 'price-desc') return b.price - a.price;
+          return 0;
+        });
+
+      const handleAddToOrder = (entry) => {
+        setToast('');
+        setOrder(prev => {
+          const found = prev.find(i => i.key === entry.key);
+          if (found) {
+            return prev.map(i => (i.key === entry.key ? { ...i, qty: i.qty + 1 } : i));
+          }
+          return [...prev, { ...entry, qty: 1 }];
+        });
+      };
+
+      const handleUpdateQty = (key, delta) => {
+        setOrder(prev =>
+          prev
+            .map(i => (i.key === key ? { ...i, qty: i.qty + delta } : i))
+            .filter(i => i.qty > 0)
+        );
+      };
+
+      const handleApplyPromo = (e) => {
+        e.preventDefault();
+        const code = promoInput.trim().toUpperCase();
+        if (code === 'NOMAD10' || code === 'GOURMET10') {
+          setDiscountRate(0.1);
+          setToast('Промокод применён: скидка 10%.');
+        } else {
+          setDiscountRate(0);
+          setToast('Неверный промокод. Попробуйте NOMAD10.');
+        }
+      };
+
+      const subtotal = order.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+      const discountAmount = Math.round(subtotal * discountRate);
+      const totalAmount = Math.max(0, subtotal - discountAmount);
+
+      const handleCheckout = () => {
+        if (order.length === 0) return;
+        playTone(800);
+        setOrder([]);
+        setDiscountRate(0);
+        setPromoInput('');
+        setToast(`Заказ на ${totalAmount.toLocaleString('ru-RU')} ₸ оформлен!`);
+      };
+
+      return (
+        <>
+          <header>
+            <div className="brand">
+              <span>NomadBite</span>
+              <span className="brand-badge">ЛР № 11 · Вариант 20</span>
+            </div>
+
+            <div className="header-controls">
+              <div className="theme-group">
+                {[
+                  { id: 'charcoal-gold', label: 'Уголь' },
+                  { id: 'sand', label: 'Песок' },
+                  { id: 'pine', label: 'Хвоя' }
+                ].map(t => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`theme-btn ${theme === t.id ? 'active' : ''}`}
+                    onClick={() => setTheme(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          <main>
+            <AddDishForm onCreateDish={(dish) => setMenu(prev => [dish, ...prev])} />
+
+            <div className="workspace">
+              <div>
+                <div className="toolbar">
+                  <div className="categories">
+                    {categories.map(cat => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className={`cat-btn ${category === cat ? 'active' : ''}`}
+                        onClick={() => setCategory(cat)}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="search-box">
+                    <input
+                      type="text"
+                      className="search-input"
+                      placeholder="Поиск блюда..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <select
+                      className="sort-select"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                    >
+                      <option value="default">По умолчанию</option>
+                      <option value="price-asc">Сначала дешевле</option>
+                      <option value="price-desc">Сначала дороже</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="menu-grid">
+                  {visibleMenu.map(dish => (
+                    <MenuItem key={dish.id} dish={dish} onAddToOrder={handleAddToOrder} />
+                  ))}
+                </div>
+              </div>
+
+              <aside className="order-panel">
+                <div className="order-header">
+                  <h2>Ваш заказ ({order.reduce((s, i) => s + i.qty, 0)})</h2>
+                  {order.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn-clear"
+                      onClick={() => {
+                        setOrder([]);
+                        setDiscountRate(0);
+                      }}
+                    >
+                      Очистить
+                    </button>
+                  )}
+                </div>
+
+                {order.length === 0 ? (
+                  <div className="empty-cart">
+                    Корзина пуста. Выберите блюдо в каталоге и настройте порцию.
+                  </div>
+                ) : (
+                  <div className="order-list">
+                    {order.map(item => (
+                      <OrderRow key={item.key} item={item} onUpdateQty={handleUpdateQty} />
+                    ))}
+                  </div>
+                )}
+
+                <form className="promo-row" onSubmit={handleApplyPromo}>
+                  <input
+                    type="text"
+                    className="promo-input"
+                    placeholder="Промокод (NOMAD10)"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                  />
+                  <button type="submit" className="btn-promo">Применить</button>
+                </form>
+
+                <div className="summary-box">
+                  <div className="summary-line">
+                    <span>Сумма позиций:</span>
+                    <span>{subtotal.toLocaleString('ru-RU')} ₸</span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="summary-line" style={{ color: 'var(--ok)' }}>
+                      <span>Скидка (10%):</span>
+                      <span>−{discountAmount.toLocaleString('ru-RU')} ₸</span>
+                    </div>
+                  )}
+                  <div className="summary-total">
+                    <span>Итого:</span>
+                    <span>{totalAmount.toLocaleString('ru-RU')} ₸</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-checkout"
+                  disabled={order.length === 0}
+                  onClick={handleCheckout}
+                >
+                  Оформить заказ
+                </button>
+
+                {toast && <div className="toast-msg">{toast}</div>}
+              </aside>
+            </div>
+
+            <DefenseReport />
+          </main>
+
+          <footer>NomadBite · React + Babel Standalone · Лабораторная работа № 11</footer>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

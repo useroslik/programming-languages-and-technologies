@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="olive-coral">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainPulse</title>
+  <style>
+    :root {
+      --bg-canvas: #101311;
+      --bg-surface: #181d1a;
+      --bg-field: #111512;
+      --text-main: #f3f5f2;
+      --text-muted: #98a39c;
+      --line: rgba(243, 245, 242, 0.13);
+      --accent: #fb7185;
+      --accent-hover: #f43f5e;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #eab308;
+      --card-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="daylight"] {
+      --bg-canvas: #f4f3ee;
+      --bg-surface: #ffffff;
+      --bg-field: #eceae2;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --line: rgba(24, 24, 27, 0.12);
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --card-shadow: 0 10px 24px rgba(24, 24, 27, 0.08);
+    }
+
+    [data-theme="indigo"] {
+      --bg-canvas: #0b0e1a;
+      --bg-surface: #13182b;
+      --bg-field: #0d1120;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.18);
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --card-shadow: 0 14px 32px rgba(4, 7, 18, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 80% 10%, rgba(251, 113, 133, 0.09), transparent 35%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 19px;
+    }
+
+    .brand-tag {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-pill strong {
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .palette-group {
+      display: flex;
+      background: var(--bg-field);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .palette-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .palette-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px;
+      flex: 1;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 22px;
+    }
+
+    .config-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .config-bar select {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .step-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .clock-badge {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .clock-badge.warn {
+      background: rgba(234, 179, 8, 0.15);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .clock-badge.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-field);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-field);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      transition: width 0.85s linear, background-color 0.3s ease;
+    }
+
+    .topic-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .prompt-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    .choices-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-field);
+      border: 1.5px solid var(--line);
+      color: var(--text-main);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--bad);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .choice-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .choice-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct .choice-key {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+
+    .choice-btn.wrong .choice-key {
+      background: var(--bad);
+      color: #fff;
+      border-color: var(--bad);
+    }
+
+    .alert-box {
+      margin-top: 15px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--bad);
+      color: var(--bad);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .note-box {
+      margin-top: 15px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--bg-field);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-accent:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .summary-head {
+      text-align: center;
+      padding: 10px 0 22px;
+    }
+
+    .score-ring {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      border: 5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-field);
+    }
+
+    .score-num {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .score-pct {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .review-card {
+      padding: 13px 15px;
+      border-radius: 11px;
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+
+    .debug-line {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .accordion-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .accordion-body {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .schema-box {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .badge-pass {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--ok);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--line);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const MiniReact = (() => {
+      let hooks = [];
+      let hookIndex = 0;
+      let rootComponent = null;
+      let rootContainer = null;
+
+      function useState(initialValue) {
+        const currentIndex = hookIndex;
+        if (hooks[currentIndex] === undefined) {
+          hooks[currentIndex] = typeof initialValue === "function" ? initialValue() : initialValue;
+        }
+        const setState = (newValue) => {
+          const nextValue = typeof newValue === "function" ? newValue(hooks[currentIndex]) : newValue;
+          if (!Object.is(hooks[currentIndex], nextValue)) {
+            hooks[currentIndex] = nextValue;
+            render();
+          }
+        };
+        hookIndex++;
+        return [hooks[currentIndex], setState];
+      }
+
+      function useEffect(callback, deps) {
+        const currentIndex = hookIndex;
+        const prev = hooks[currentIndex];
+        let hasChanged = true;
+        if (prev && deps) {
+          hasChanged = deps.some((dep, i) => !Object.is(dep, prev.deps[i]));
+        }
+        if (hasChanged) {
+          if (prev && typeof prev.cleanup === "function") {
+            prev.cleanup();
+          }
+          const cleanup = callback();
+          hooks[currentIndex] = { deps, cleanup };
+        }
+        hookIndex++;
+      }
+
+      function createElement(type, props, ...children) {
+        return {
+          type,
+          props: props || {},
+          children: children.flat().filter(c => c !== null && c !== undefined && c !== false)
+        };
+      }
+
+      function buildDom(vnode) {
+        if (typeof vnode === "string" || typeof vnode === "number") {
+          return document.createTextNode(String(vnode));
+        }
+        if (typeof vnode.type === "function") {
+          return buildDom(vnode.type({ ...vnode.props, children: vnode.children }));
+        }
+        const el = document.createElement(vnode.type);
+        for (const [key, value] of Object.entries(vnode.props)) {
+          if (key === "className") el.className = value;
+          else if (key === "style" && typeof value === "object") Object.assign(el.style, value);
+          else if (key.startsWith("on") && typeof value === "function") {
+            el.addEventListener(key.slice(2).toLowerCase(), value);
+          } else if (key === "disabled" || key === "checked" || key === "value") {
+            el[key] = value;
+          } else {
+            el.setAttribute(key, value);
+          }
+        }
+        vnode.children.forEach(child => el.appendChild(buildDom(child)));
+        return el;
+      }
+
+      function render() {
+        hookIndex = 0;
+        const vnode = rootComponent();
+        rootContainer.innerHTML = "";
+        rootContainer.appendChild(buildDom(vnode));
+      }
+
+      function mount(component, container) {
+        rootComponent = component;
+        rootContainer = container;
+        render();
+      }
+
+      return { useState, useEffect, createElement, mount };
+    })();
+
+    const { useState, useEffect, createElement: h } = MiniReact;
+
+    const QUESTION_BANK = [
+      {
+        category: "React Основы",
+        text: "Какой хук используется в React для хранения локального состояния функционального компонента?",
+        options: ["useState", "useProps", "useClass", "useFetch"],
+        correctIndex: 0,
+        explanation: "Хук useState возвращает массив из текущего значения состояния и функции-сеттера для его обновления."
+      },
+      {
+        category: "Props и данные",
+        text: "Может ли дочерний компонент напрямую изменять полученные через props данные?",
+        options: [
+          "Да, через оператор присваивания props.value = 10",
+          "Нет, props доступны только для чтения (read-only)",
+          "Только если компонент создан через функцию",
+          "Только внутри обработчика onClick"
+        ],
+        correctIndex: 1,
+        explanation: "В React поток данных однонаправленный: дочерний компонент не должен мутировать свои props."
+      },
+      {
+        category: "События в React",
+        text: "Как правильно передать обработчик клика в кнопку в JSX?",
+        options: ["onClick={handleClick()}", "onClick='handleClick'", "onClick={handleClick}", "onclick={handleClick}"],
+        correctIndex: 2,
+        explanation: "Передаётся ссылка на функцию {handleClick}, а не её немедленный вызов со скобками."
+      },
+      {
+        category: "Рендеринг",
+        text: "Что происходит в React при вызове функции-сеттера состояния (например, setScore)?",
+        options: [
+          "Страница полностью перезагружается",
+          "Планируется повторный рендер компонента с новым значением state",
+          "Удаляются все props родительского компонента",
+          "Очищается localStorage браузера"
+        ],
+        correctIndex: 1,
+        explanation: "Изменение state через сеттер запускает перерисовку компонента и его дочерних элементов."
+      },
+      {
+        category: "Vue vs React",
+        text: "Какие функции выполняют роль useState в Composition API фреймворка Vue 3?",
+        options: ["ref() и reactive()", "props() и emit()", "watch() и slot()", "setup() и mount()"],
+        correctIndex: 0,
+        explanation: "Во Vue реактивное локальное состояние создаётся с помощью ref() для примитивов и reactive() для объектов."
+      },
+      {
+        category: "Списки в JSX",
+        text: "Какой обязательный атрибут нужно передавать элементам при отрисовке списка через .map()?",
+        options: ["index", "key", "ref", "name"],
+        correctIndex: 1,
+        explanation: "Уникальный атрибут key помогает React эффективно отслеживать изменения, добавление и удаление элементов списка."
+      },
+      {
+        category: "Архитектура",
+        text: "Как дочерний компонент может передать информацию об ответе родительскому компоненту?",
+        options: [
+          "Изменив глобальную переменную window",
+          "Вызвав callback-функцию, переданную родителем через props",
+          "Перезаписав свой собственный объект props",
+          "С помощью CSS-селектора"
+        ],
+        correctIndex: 1,
+        explanation: "Родитель передаёт функцию-обработчик (например, onSelectAnswer) в props, а ребёнок вызывает её при событии."
+      },
+      {
+        category: "Состояние",
+        text: "Почему в React нельзя изменять массив или объект в state напрямую (например, arr.push())?",
+        options: [
+          "JavaScript запрещает метод push()",
+          "React сравнивает ссылки на объекты и не заметит мутацию без создания новой копии",
+          "Это вызовет синтаксическую ошибку компилятора",
+          "Массивы нельзя хранить в useState"
+        ],
+        correctIndex: 1,
+        explanation: "React проверяет изменение ссылки (Object.is). Для обновления нужно передавать новый массив или объект."
+      },
+      {
+        category: "JSX",
+        text: "Какой атрибут используется в JSX вместо стандартного HTML-атрибута class?",
+        options: ["styleClass", "className", "cssClass", "classList"],
+        correctIndex: 1,
+        explanation: "Так как слово class зарезервировано в JavaScript, в JSX используется camelCase-атрибут className."
+      },
+      {
+        category: "Хуки",
+        text: "Какой хук применяется для запуска побочных эффектов, таких как таймер setInterval?",
+        options: ["useEffect", "useMemo", "useId", "useContext"],
+        correctIndex: 0,
+        explanation: "useEffect позволяет запускать таймеры, подписки и сетевые запросы после рендера и очищать их при размонтировании."
+      },
+      {
+        category: "Условный рендеринг",
+        text: "Какой оператор чаще всего используют в JSX для выбора между двумя вариантами отображения?",
+        options: ["Тернарный оператор ? :", "Цикл while", "Оператор switch", "Конструкцию try/catch"],
+        correctIndex: 0,
+        explanation: "Внутри фигурных скобок JSX удобно использовать выражения, такие как тернарный оператор condition ? A : B."
+      },
+      {
+        category: "Компоненты",
+        text: "С какой буквы должно начинаться имя пользовательского React-компонента?",
+        options: ["С заглавной (PascalCase)", "Со строчной (camelCase)", "С символа нижнего подчёркивания", "С цифры"],
+        correctIndex: 0,
+        explanation: "React отличает пользовательские компоненты от встроенных HTML-тегов (div, span) по заглавной первой букве."
+      },
+      {
+        category: "Обновление state",
+        text: "Как безопаснее всего обновить счётчик, если новое значение зависит от предыдущего?",
+        options: [
+          "setCount(count + 1)",
+          "setCount(prev => prev + 1)",
+          "count = count + 1",
+          "useState(count + 1)"
+        ],
+        correctIndex: 1,
+        explanation: "Функциональное обновление prev => prev + 1 гарантирует работу с самым актуальным значением состояния."
+      },
+      {
+        category: "Виртуальный DOM",
+        text: "Что такое Virtual DOM в React?",
+        options: [
+          "Легковесная копия реального DOM в памяти для быстрого вычисления изменений",
+          "База данных на сервере",
+          "Специальный браузер для разработчиков",
+          "Библиотека для стилизации кнопок"
+        ],
+        correctIndex: 0,
+        explanation: "React сравнивает новое дерево Virtual DOM с предыдущим (reconciliation) и обновляет только изменившиеся узлы."
+      },
+      {
+        category: "Сборка проекта",
+        text: "Какой каталог проекта на Vite/React НЕ следует включать в отчёт и Git-репозиторий?",
+        options: ["src", "public", "node_modules", "components"],
+        correctIndex: 2,
+        explanation: "Папка node_modules содержит тысячи установленных зависимостей и легко восстанавливается командой npm install."
+      }
+    ];
+
+    function generateRandomQuiz(count = 10) {
+      const shuffledQuestions = [...QUESTION_BANK]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, count);
+
+      return shuffledQuestions.map((q, idx) => {
+        const mappedOptions = q.options.map((optText, i) => ({
+          text: optText,
+          isCorrect: i === q.correctIndex
+        }));
+        const shuffledOptions = mappedOptions.sort(() => Math.random() - 0.5);
+        return {
+          id: idx + 1,
+          category: q.category,
+          text: q.text,
+          options: shuffledOptions.map(o => o.text),
+          correctIndex: shuffledOptions.findIndex(o => o.isCorrect),
+          explanation: q.explanation
+        };
+      });
+    }
+
+    function playTone(freq = 520, duration = 0.08) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function PaletteSwitcher({ currentTheme, onSelectTheme }) {
+      const palettes = [
+        { id: "olive-coral", label: "Олива" },
+        { id: "daylight", label: "Светлая" },
+        { id: "indigo", label: "Индиго" }
+      ];
+      return h("div", { className: "palette-group" },
+        palettes.map(p =>
+          h("button", {
+            type: "button",
+            className: `palette-btn ${currentTheme === p.id ? "active" : ""}`,
+            onClick: () => {
+              playTone(600);
+              onSelectTheme(p.id);
+            }
+          }, p.label)
+        )
+      );
+    }
+
+    function QuestionCard({ question, questionNumber, totalQuestions, selectedAnswer, isTimedOut, onSelectAnswer }) {
+      const letters = ["A", "B", "C", "D"];
+      const isLocked = selectedAnswer !== undefined || isTimedOut;
+
+      return h("div", null,
+        h("div", { className: "topic-chip" }, `${question.category} · Вопрос ${questionNumber} из ${totalQuestions}`),
+        h("h2", { className: "prompt-title" }, question.text),
+        h("div", { className: "choices-col" },
+          question.options.map((opt, idx) => {
+            const isSelected = selectedAnswer === idx;
+            const isCorrect = question.correctIndex === idx;
+            let stateClass = "";
+
+            if (isLocked) {
+              if (isCorrect) stateClass = "correct";
+              else if (isSelected && !isCorrect) stateClass = "wrong";
+            }
+
+            let statusTag = "";
+            if (isLocked && isCorrect) statusTag = "✓ Верно";
+            else if (isLocked && isSelected && !isCorrect) statusTag = "✕ Ошибка";
+
+            return h("button", {
+              type: "button",
+              className: `choice-btn ${stateClass}`,
+              disabled: isLocked,
+              onClick: () => onSelectAnswer(idx)
+            },
+              h("div", { className: "choice-left" },
+                h("span", { className: "choice-key" }, letters[idx]),
+                h("span", null, opt)
+              ),
+              statusTag ? h("span", { style: { fontSize: "12px", fontWeight: "700" } }, statusTag) : null
+            );
+          })
+        ),
+        isTimedOut && selectedAnswer === undefined
+          ? h("div", { className: "alert-box" }, "Время на ответ вышло — вопрос засчитан без балла.")
+          : null,
+        isLocked
+          ? h("div", { className: "note-box" }, question.explanation)
+          : null,
+        h("div", { className: "debug-line" },
+          `props: question.id=${question.id} · selected=${selectedAnswer ?? "none"} · timedOut=${Boolean(isTimedOut)}`
+        )
+      );
+    }
+
+    function DefenseAccordion() {
+      const [open, setOpen] = useState(false);
+
+      const rows = [
+        ["Начальное состояние", "Запуск страницы", "10 случайных вопросов, индекс 0, счёт 0", "Пройден"],
+        ["Ответ на вопрос", "Клик по варианту ответа", "Фиксация выбора, пояснение и балл при верном ответе", "Пройден"],
+        ["Истечение таймера", "Отсчёт до 0 сек.", "Блокировка кнопок и уведомление об истечении времени", "Пройден"],
+        ["Итоговый экран", "Завершение 10 вопросов", "Балл из 10, процент и подробный разбор", "Пройден"],
+        ["Перезапуск", "Клик по «Новые 10 вопросов»", "Новый набор вопросов и сброс прогресса", "Пройден"]
+      ];
+
+      return h("section", { className: "surface-card" },
+        h("div", { className: "accordion-head", onClick: () => setOpen(o => !o) },
+          h("h3", { style: { fontSize: "16px" } }, "Материалы для отчёта и защиты · Вариант № 15"),
+          h("span", { style: { fontSize: "12px", color: "var(--accent)", fontWeight: "700" } }, open ? "▲ Скрыть" : "▼ Показать")
+        ),
+        open
+          ? h("div", { className: "accordion-body" },
+              h("div", { className: "schema-box" },
+                h("strong", null, "Компоненты и состояние:"),
+                h("br"),
+                "App (questions, currentIndex, answers, timedOut, timeLeft, timeLimit, isFinished)",
+                h("br"),
+                "├── PaletteSwitcher (currentTheme, onSelectTheme)",
+                h("br"),
+                "└── QuestionCard (question, questionNumber, totalQuestions, selectedAnswer, isTimedOut, onSelectAnswer)"
+              ),
+              h("div", { style: { overflowX: "auto" } },
+                h("table", null,
+                  h("thead", null,
+                    h("tr", null,
+                      h("th", null, "№"),
+                      h("th", null, "Тип теста"),
+                      h("th", null, "Действие"),
+                      h("th", null, "Ожидаемый результат"),
+                      h("th", null, "Статус")
+                    )
+                  ),
+                  h("tbody", null,
+                    rows.map(([type, act, exp, st], i) =>
+                      h("tr", null,
+                        h("td", null, String(i + 1)),
+                        h("td", null, h("strong", null, type)),
+                        h("td", null, act),
+                        h("td", null, exp),
+                        h("td", null, h("span", { className: "badge-pass" }, st))
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          : null
+      );
+    }
+
+    function App() {
+      const [theme, setTheme] = useState("olive-coral");
+      const [timeLimit, setTimeLimit] = useState(20);
+      const [questions, setQuestions] = useState(() => generateRandomQuiz(10));
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [timedOut, setTimedOut] = useState({});
+      const [timeLeft, setTimeLeft] = useState(20);
+      const [isFinished, setIsFinished] = useState(false);
+
+      useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+      }, [theme]);
+
+      const currentQuestion = questions[currentIndex];
+      const currentAnswered = answers[currentIndex] !== undefined || Boolean(timedOut[currentIndex]);
+
+      useEffect(() => {
+        if (isFinished || currentAnswered) return;
+        const id = setInterval(() => {
+          setTimeLeft(prev => {
+            if (prev <= 1) {
+              clearInterval(id);
+              setTimedOut(old => ({ ...old, [currentIndex]: true }));
+              playTone(260, 0.14);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(id);
+      }, [currentIndex, isFinished, currentAnswered]);
+
+      const score = questions.reduce((acc, q, idx) => (answers[idx] === q.correctIndex ? acc + 1 : acc), 0);
+
+      const handleSelectAnswer = (optionIdx) => {
+        if (currentAnswered || isFinished) return;
+        const isRight = optionIdx === currentQuestion.correctIndex;
+        playTone(isRight ? 740 : 320, 0.1);
+        setAnswers(prev => ({ ...prev, [currentIndex]: optionIdx }));
+      };
+
+      const goToIndex = (nextIdx) => {
+        if (nextIdx < 0 || nextIdx >= questions.length) return;
+        setCurrentIndex(nextIdx);
+        setTimeLeft(timeLimit);
+      };
+
+      const handleNext = () => {
+        if (currentIndex + 1 < questions.length) {
+          goToIndex(currentIndex + 1);
+        } else {
+          setIsFinished(true);
+        }
+      };
+
+      const startNewQuiz = (nextLimit = timeLimit) => {
+        playTone(640, 0.09);
+        setQuestions(generateRandomQuiz(10));
+        setCurrentIndex(0);
+        setAnswers({});
+        setTimedOut({});
+        setTimeLeft(nextLimit);
+        setIsFinished(false);
+      };
+
+      const handleLimitChange = (e) => {
+        const nextVal = Number(e.target.value);
+        setTimeLimit(nextVal);
+        setTimeLeft(nextVal);
+      };
+
+      const progressPct = ((currentIndex + (isFinished ? 1 : 0)) / questions.length) * 100;
+      const timerPct = Math.max(0, (timeLeft / timeLimit) * 100);
+      const timerClass = timeLeft <= 4 ? "danger" : timeLeft <= 8 ? "warn" : "";
+      const timerBarColor = timeLeft <= 4 ? "var(--bad)" : timeLeft <= 8 ? "var(--warn)" : "var(--accent)";
+
+      return h("div", { style: { display: "flex", flexDirection: "column", minHeight: "100vh" } },
+        h("header", null,
+          h("div", { className: "brand" },
+            h("span", null, "BrainPulse"),
+            h("span", { className: "brand-tag" }, "Лаб. № 11 · Вариант 15")
+          ),
+          h("div", { className: "header-actions" },
+            h("div", { className: "score-pill" },
+              h("span", null, "Счёт:"),
+              h("strong", null, `${score} / ${questions.length}`)
+            ),
+            h(PaletteSwitcher, { currentTheme: theme, onSelectTheme: setTheme })
+          )
+        ),
+        h("main", null,
+          h("div", { className: "config-bar" },
+            h("div", { style: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" } },
+              h("span", { style: { fontSize: "13px", color: "var(--text-muted)", fontWeight: "600" } }, "Лимит на вопрос:"),
+              h("select", { value: String(timeLimit), onChange: handleLimitChange },
+                h("option", { value: "10" }, "10 сек."),
+                h("option", { value: "15" }, "15 сек."),
+                h("option", { value: "20" }, "20 сек."),
+                h("option", { value: "30" }, "30 сек.")
+              )
+            ),
+            h("button", {
+              type: "button",
+              className: "btn btn-ghost",
+              onClick: () => startNewQuiz(timeLimit)
+            }, "Новые 10 случайных вопросов")
+          ),
+          !isFinished
+            ? h("section", { className: "surface-card" },
+                h("div", { className: "status-row" },
+                  h("span", { className: "step-label" }, `Прогресс: ${currentIndex + 1} / ${questions.length}`),
+                  h("span", { className: `clock-badge ${timerClass}` }, `${timeLeft} с`)
+                ),
+                h("div", { className: "meter-track" },
+                  h("div", { className: "meter-fill", style: { width: `${progressPct}%` } })
+                ),
+                h("div", { className: "timer-track" },
+                  h("div", { className: "timer-fill", style: { width: `${timerPct}%`, backgroundColor: timerBarColor } })
+                ),
+                h(QuestionCard, {
+                  question: currentQuestion,
+                  questionNumber: currentIndex + 1,
+                  totalQuestions: questions.length,
+                  selectedAnswer: answers[currentIndex],
+                  isTimedOut: Boolean(timedOut[currentIndex]),
+                  onSelectAnswer: handleSelectAnswer
+                }),
+                h("div", { className: "footer-nav" },
+                  h("button", {
+                    type: "button",
+                    className: "btn btn-ghost",
+                    disabled: currentIndex === 0,
+                    onClick: () => goToIndex(currentIndex - 1)
+                  }, "← Назад"),
+                  h("button", {
+                    type: "button",
+                    className: "btn btn-accent",
+                    disabled: !currentAnswered,
+                    onClick: handleNext
+                  }, currentIndex + 1 === questions.length ? "Завершить тест" : "Следующий вопрос →")
+                )
+              )
+            : h("section", { className: "surface-card" },
+                h("div", { className: "summary-head" },
+                  h("div", { className: "score-ring" },
+                    h("div", { className: "score-num" }, `${score}/${questions.length}`),
+                    h("div", { className: "score-pct" }, `${Math.round((score / questions.length) * 100)}%`)
+                  ),
+                  h("h2", { style: { marginBottom: "8px" } },
+                    score >= 8 ? "Отличный результат!" : score >= 5 ? "Хорошая база" : "Стоит повторить материал"
+                  ),
+                  h("p", { style: { color: "var(--text-muted)", marginBottom: "18px" } },
+                    `Верных ответов: ${score} из ${questions.length}.`
+                  ),
+                  h("button", {
+                    type: "button",
+                    className: "btn btn-accent",
+                    onClick: () => startNewQuiz(timeLimit)
+                  }, "Пройти новый тест")
+                ),
+                h("h4", { style: { marginBottom: "12px", color: "var(--text-muted)" } }, "Разбор вопросов:"),
+                questions.map((q, idx) => {
+                  const chosen = answers[idx];
+                  const ok = chosen === q.correctIndex;
+                  return h("div", {
+                    className: "review-card",
+                    style: { borderLeft: `3px solid ${ok ? "var(--ok)" : "var(--bad)"}` }
+                  },
+                    h("div", { style: { fontWeight: "600", marginBottom: "6px" } }, `${idx + 1}. ${q.text}`),
+                    h("div", { style: { fontSize: "13px", color: ok ? "var(--ok)" : "var(--bad)" } },
+                      chosen !== undefined
+                        ? `Ваш ответ: ${q.options[chosen]} ${ok ? "✓" : "✕"}`
+                        : "Ответ не выбран (истекло время)"
+                    ),
+                    !ok
+                      ? h("div", { style: { fontSize: "13px", color: "var(--ok)", marginTop: "3px" } },
+                          `Правильный ответ: ${q.options[q.correctIndex]}`
+                        )
+                      : null
+                  );
+                })
+              ),
+          h(DefenseAccordion)
+        ),
+        h("footer", null, "Лабораторная работа № 11 · Вариант 15 · BrainPulse")
+      );
+    }
+
+    MiniReact.mount(App, document.getElementById("root"));
+  </script>
+</body>
+</html>

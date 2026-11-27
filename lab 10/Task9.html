@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteppeCart — Модульная корзина покупок</title>
+    <style>
+        :root {
+            --bg-main: #0f1412;
+            --bg-card: #18211d;
+            --bg-item: #202c26;
+            --border: #2c3d35;
+            --text-main: #eef5f1;
+            --text-muted: #9bb0a5;
+            --accent: #34d399;
+            --accent-hover: #10b981;
+            --accent-dark: #06281e;
+            --warm: #fbbf24;
+            --danger: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 2rem 1rem;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .page-header {
+            max-width: 860px;
+            margin: 0 auto 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .page-header span {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .layout {
+            max-width: 860px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        section {
+            background: var(--bg-card);
+            padding: 1.4rem;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin: 0 0 1rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-card {
+            background: var(--bg-item);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .product-price {
+            font-size: 0.85rem;
+            color: var(--warm);
+            margin-top: 0.2rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: var(--accent-dark);
+            border: none;
+            padding: 0.5rem 0.9rem;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+        }
+
+        .btn-clear:hover {
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .cart-item {
+            background: var(--bg-item);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .empty-msg {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+        }
+
+        .total {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-top: 1rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <h1>SteppeCart</h1>
+        <span>Модульная корзина покупок • ЛР №10</span>
+    </header>
+
+    <div class="layout">
+        <section>
+            <h2>Витрина товаров</h2>
+            <div id="products-list"></div>
+        </section>
+
+        <section>
+            <h2>
+                <span>Выбранные товары</span>
+                <button id="clear-cart-btn" class="btn-clear" type="button">Очистить</button>
+            </h2>
+            <ul id="cart-list">
+                <li class="empty-msg">Корзина пока пуста</li>
+            </ul>
+            <p id="cart-total" class="total">
+                <span>Итого:</span>
+                <span>0 тг.</span>
+            </p>
+        </section>
+    </div>
+
+    <script>
+        // --- 1. Модуль каталога (catalog.js) ---
+        const catalogItems = [
+            { id: 1, name: "Ноутбук", price: 450000 },
+            { id: 2, name: "Мышь", price: 7500 },
+            { id: 3, name: "Клавиатура", price: 20000 }
+        ];
+
+        function findCatalogItem(id) {
+            return catalogItems.find(item => item.id === Number(id));
+        }
+
+        // --- 2. Модуль корзины (basket.js) ---
+        let basketEntries = [];
+
+        function addItemToBasket(product) {
+            const existing = basketEntries.find(entry => entry.product.id === product.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                basketEntries.push({ product, qty: 1 });
+            }
+        }
+
+        function getBasketEntries() {
+            return basketEntries;
+        }
+
+        function clearBasket() {
+            basketEntries = [];
+        }
+
+        function calcBasketTotal() {
+            return basketEntries.reduce((sum, entry) => sum + entry.product.price * entry.qty, 0);
+        }
+
+        // --- 3. Модуль отображения (view.js) ---
+        function renderCatalog(items, onSelect) {
+            const container = document.querySelector("#products-list");
+            container.innerHTML = "";
+
+            items.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "product-card";
+
+                const info = document.createElement("div");
+                info.innerHTML = `
+                    <div class="product-title">${item.name}</div>
+                    <div class="product-price">${item.price.toLocaleString("ru-RU")} тг.</div>
+                `;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = "В корзину";
+                btn.addEventListener("click", () => onSelect(item.id));
+
+                row.append(info, btn);
+                container.appendChild(row);
+            });
+        }
+
+        function renderBasket(entries, total) {
+            const listEl = document.querySelector("#cart-list");
+            const totalEl = document.querySelector("#cart-total");
+            listEl.innerHTML = "";
+
+            if (entries.length === 0) {
+                listEl.innerHTML = '<li class="empty-msg">Корзина пока пуста</li>';
+            } else {
+                entries.forEach(({ product, qty }) => {
+                    const li = document.createElement("li");
+                    li.className = "cart-item";
+                    const lineSum = (product.price * qty).toLocaleString("ru-RU");
+                    li.innerHTML = `
+                        <span>${product.name} × ${qty}</span>
+                        <span>${lineSum} тг.</span>
+                    `;
+                    listEl.appendChild(li);
+                });
+            }
+
+            totalEl.innerHTML = `
+                <span>Итого:</span>
+                <span>${total.toLocaleString("ru-RU")} тг.</span>
+            `;
+        }
+
+        // --- 4. Координатор приложения (app.js) ---
+        function refreshBasketView() {
+            renderBasket(getBasketEntries(), calcBasketTotal());
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCatalog(catalogItems, (id) => {
+                const product = findCatalogItem(id);
+                if (product) {
+                    addItemToBasket(product);
+                    refreshBasketView();
+                }
+            });
+
+            document.querySelector("#clear-cart-btn").addEventListener("click", () => {
+                clearBasket();
+                refreshBasketView();
+            });
+
+            refreshBasketView();
+        });
+    </script>
+</body>
+</html>

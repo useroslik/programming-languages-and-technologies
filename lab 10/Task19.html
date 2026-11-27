@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskForge Studio | Модульный Kanban v10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0c0a09;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.12), transparent),
+                radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.08), transparent);
+            color: #fafaf9;
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1c1917; }
+        ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+        .surface-elevated {
+            background: rgba(28, 25, 23, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .task-card {
+            background: #141210;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left-width: 3px;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.65);
+        }
+        .dragging { opacity: 0.45; transform: scale(0.98); }
+        .drag-over {
+            border: 1px dashed #f59e0b !important;
+            background: rgba(245, 158, 11, 0.06) !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased selection:bg-amber-500 selection:text-stone-950">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 border-b border-stone-800/90 bg-stone-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-lg bg-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-md shadow-amber-500/20">
+                    <i class="fa-solid fa-layer-group text-base"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-stone-50">TaskForge Studio</h1>
+                        <span class="font
